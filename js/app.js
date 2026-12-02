@@ -1,42 +1,141 @@
-// 1. Die Elemente aus dem HTML holen, damit wir sie steuern können
-const knopf = document.getElementById('aufnahme-knopf');
-const statusText = document.getElementById('status');
+// ===== 1. Elemente aus dem HTML holen =====
+const knopf       = document.getElementById('aufnahme-knopf');
+const symbol      = knopf.querySelector('.mikro-symbol');
+const statusText  = document.getElementById('status');
+const balken      = document.getElementById('pegel-balken');
+const zeitAnzeige = document.getElementById('zeit');
+const ergebnis    = document.getElementById('ergebnis');
+const wiedergabe  = document.getElementById('wiedergabe');
 
-// Hier merken wir uns später den Mikrofon-"Datenstrom"
-let mikrofonStream = null;
+const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 
-// 2. Kleine Hilfsfunktion: Text unter dem Knopf anzeigen
+// ===== 2. Variablen, in denen wir uns Dinge merken =====
+let stream = null;       // der Ton vom Mikrofon
+let rekorder = null;     // nimmt den Ton auf (MediaRecorder)
+let audioTeile = [];     // hier sammeln wir die aufgenommenen Stückchen
+let audioKontext = null; // "Werkstatt" des Browsers für Ton-Analyse
+let analysator = null;   // misst, wie laut es gerade ist
+let startZeit = 0;
+let animationId = null;
+let angezeigt = 0;       // der Wert, den der Balken gerade zeigt (geglättet)
+
+// ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
   statusText.textContent = text;
   statusText.classList.toggle('fehler', istFehler);
 }
 
-// 3. Mikrofon-Zugriff beim Browser anfragen
-async function frageMikrofonAn() {
-  // Ältere Browser oder unsichere Seiten (kein https) können das nicht
+// ===== 4. Knopf: einmal tippen = Start, nochmal tippen = Stopp =====
+knopf.addEventListener('click', () => {
+  if (rekorder && rekorder.state === 'recording') {
+    stoppeAufnahme();
+  } else {
+    starteAufnahme();
+  }
+});
+
+// ===== 5. Aufnahme starten =====
+async function starteAufnahme() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    zeigeStatus('Dein Browser erlaubt hier keinen Mikrofon-Zugriff. Öffne die Seite über https oder in einem aktuellen Browser.', true);
+    zeigeStatus('Dein Browser erlaubt hier keinen Mikrofon-Zugriff. Öffne die Seite über https.', true);
     return;
   }
 
-  zeigeStatus('Bitte erlaube den Zugriff auf dein Mikrofon …');
-
   try {
-    // Hier erscheint die Frage des Browsers: "Mikrofon erlauben?"
-    mikrofonStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    knopf.classList.add('bereit');
-    zeigeStatus('Mikrofon ist bereit! 🎉 (Die Aufnahme bauen wir im nächsten Schritt.)');
+    // Mikrofon anfragen (der Browser merkt sich meist deine Erlaubnis)
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (fehler) {
-    // Wenn der Nutzer "Nein" sagt oder kein Mikrofon da ist
     if (fehler.name === 'NotAllowedError') {
-      zeigeStatus('Du hast den Mikrofon-Zugriff abgelehnt. Du kannst ihn in den Browser-Einstellungen wieder erlauben.', true);
+      zeigeStatus('Du hast den Mikrofon-Zugriff abgelehnt. Erlaube ihn in den Browser-Einstellungen.', true);
     } else if (fehler.name === 'NotFoundError') {
       zeigeStatus('Es wurde kein Mikrofon gefunden.', true);
     } else {
       zeigeStatus('Etwas ist schiefgelaufen: ' + fehler.message, true);
     }
+    return;
   }
+
+  // a) Den Rekorder vorbereiten: er liefert Ton-Stückchen, die wir sammeln
+  audioTeile = [];
+  rekorder = new MediaRecorder(stream);
+  rekorder.addEventListener('dataavailable', (e) => audioTeile.push(e.data));
+  rekorder.addEventListener('stop', zeigeAufnahme);
+  rekorder.start();
+
+  // b) Die Lautstärke-Messung vorbereiten
+  audioKontext = new AudioContext();
+  const quelle = audioKontext.createMediaStreamSource(stream);
+  analysator = audioKontext.createAnalyser();
+  analysator.fftSize = 2048;
+  // Manche Handys (z. B. iPhone) starten die Werkstatt "pausiert" – also anschalten
+  if (audioKontext.state === 'suspended') await audioKontext.resume();
+  quelle.connect(analysator);
+
+  // c) Oberfläche umschalten
+  startZeit = performance.now();
+  knopf.classList.add('nimmt-auf');
+  knopf.setAttribute('aria-label', 'Aufnahme stoppen');
+  symbol.textContent = '⏹';
+  ergebnis.hidden = true;
+  zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
+
+  // d) Messung starten: läuft ca. 60-mal pro Sekunde
+  messeLautstaerke();
 }
 
-// 4. Wenn jemand auf den Knopf tippt → Mikrofon anfragen
-knopf.addEventListener('click', frageMikrofonAn);
+// ===== 6. Lautstärke messen und Balken bewegen =====
+function messeLautstaerke() {
+  // Die aktuellen Ton-Werte holen (Zahlen zwischen -1 und 1)
+  const werte = new Float32Array(analysator.fftSize);
+  analysator.getFloatTimeDomainData(werte);
+
+  // "RMS" berechnen = durchschnittliche Stärke des Tons
+  let summe = 0;
+  for (const w of werte) summe += w * w;
+  const rms = Math.sqrt(summe / werte.length);
+
+  // In Dezibel umrechnen (so hört auch unser Ohr) und auf 0–100 % abbilden
+  const db = 20 * Math.log10(rms || 0.00001);   // ca. -60 (Stille) bis 0 (sehr laut)
+  const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+
+  // Glätten: hoch geht es sofort, runter langsam – sonst zappelt der Balken
+  angezeigt = Math.max(prozent, angezeigt - 1.5);
+
+  balken.style.width = angezeigt + '%';
+  balken.classList.toggle('zu-leise', angezeigt < 35);
+  balken.classList.toggle('zu-laut', angezeigt > 85);
+
+  // Zeit anzeigen
+  const sekunden = (performance.now() - startZeit) / 1000;
+  zeitAnzeige.textContent = sekunden.toFixed(1).replace('.', ',') + ' s';
+
+  if (sekunden >= MAX_SEKUNDEN) {
+    stoppeAufnahme();
+    return;
+  }
+  // Beim nächsten Bild noch einmal messen
+  animationId = requestAnimationFrame(messeLautstaerke);
+}
+
+// ===== 7. Aufnahme stoppen =====
+function stoppeAufnahme() {
+  cancelAnimationFrame(animationId);
+  rekorder.stop();                               // löst danach zeigeAufnahme aus
+  stream.getTracks().forEach((spur) => spur.stop()); // Mikrofon wieder freigeben
+  audioKontext.close();
+
+  knopf.classList.remove('nimmt-auf');
+  knopf.setAttribute('aria-label', 'Aufnahme starten');
+  symbol.textContent = '🎤';
+  balken.style.width = '0%';
+  angezeigt = 0;
+  zeigeStatus('Fertig! Hör dir deine Aufnahme an – oder tippe, um es nochmal zu versuchen.');
+}
+
+// ===== 8. Aufnahme zum Anhören bereitstellen =====
+function zeigeAufnahme() {
+  const blob = new Blob(audioTeile, { type: rekorder.mimeType });
+  if (wiedergabe.src) URL.revokeObjectURL(wiedergabe.src); // alte Aufnahme aufräumen
+  wiedergabe.src = URL.createObjectURL(blob);
+  ergebnis.hidden = false;
+}

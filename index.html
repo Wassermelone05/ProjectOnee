@@ -25,8 +25,26 @@
       <span class="mikro-symbol" aria-hidden="true">🎤</span>
     </button>
 
-    <!-- Hier zeigen wir Hinweise an (z. B. "Mikrofon ist bereit") -->
-    <p id="status" class="status" role="status">Tippe auf den Knopf, um zu starten.</p>
+    <!-- Hier zeigen wir Hinweise an (z. B. "Aufnahme läuft") -->
+    <p id="status" class="status" role="status">Tippe auf den Knopf und sprich den Satz nach.</p>
+
+    <!-- Lautstärke-Anzeige: ein Balken, der beim Sprechen wächst -->
+    <section class="pegel" aria-label="Lautstärke">
+      <div class="pegel-kopf">
+        <span>Lautstärke</span>
+        <span id="zeit" class="zeit">0,0 s</span>
+      </div>
+      <div class="pegel-leiste">
+        <div id="pegel-balken" class="pegel-balken"></div>
+      </div>
+      <div class="pegel-skala"><span>leise</span><span>gut</span><span>sehr laut</span></div>
+    </section>
+
+    <!-- Nach der Aufnahme: die eigene Stimme anhören -->
+    <section id="ergebnis" class="ergebnis" hidden>
+      <p class="label">Deine Aufnahme</p>
+      <audio id="wiedergabe" controls></audio>
+    </section>
   </main>
 
   <script src="js/app.js"></script>
