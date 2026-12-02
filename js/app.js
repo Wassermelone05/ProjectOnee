@@ -8,6 +8,7 @@ const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
+const auswertungsKarte = document.getElementById('auswertung');
 
 // ===== 2. Variablen, in denen wir uns Dinge merken =====
 let stream = null;       // der Ton vom Mikrofon
@@ -18,6 +19,7 @@ let analysator = null;   // misst, wie laut es gerade ist
 let startZeit = 0;
 let animationId = null;
 let angezeigt = 0;       // der Wert, den der Balken gerade zeigt (geglättet)
+let verlauf = [];        // alle gemessenen Lautstärken dieser Aufnahme (für die Auswertung)
 
 // ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
@@ -43,7 +45,11 @@ async function starteAufnahme() {
 
   try {
     // Mikrofon anfragen (der Browser merkt sich meist deine Erlaubnis)
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // Wichtig: Die automatische Lautstärke-Anpassung des Handys ausschalten.
+    // Sonst macht das Handy leise Stimmen selbst lauter – und wir könnten nichts messen.
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false }
+    });
   } catch (fehler) {
     if (fehler.name === 'NotAllowedError') {
       zeigeStatus('Du hast den Mikrofon-Zugriff abgelehnt. Erlaube ihn in den Browser-Einstellungen.', true);
@@ -57,6 +63,7 @@ async function starteAufnahme() {
 
   // a) Den Rekorder vorbereiten: er liefert Ton-Stückchen, die wir sammeln
   audioTeile = [];
+  verlauf = [];
   rekorder = new MediaRecorder(stream);
   rekorder.addEventListener('dataavailable', (e) => audioTeile.push(e.data));
   rekorder.addEventListener('stop', zeigeAufnahme);
@@ -77,6 +84,7 @@ async function starteAufnahme() {
   knopf.setAttribute('aria-label', 'Aufnahme stoppen');
   symbol.textContent = '⏹';
   ergebnis.hidden = true;
+  auswertungsKarte.hidden = true;
   zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
 
   // d) Messung starten: läuft ca. 60-mal pro Sekunde
@@ -98,12 +106,14 @@ function messeLautstaerke() {
   const db = 20 * Math.log10(rms || 0.00001);   // ca. -60 (Stille) bis 0 (sehr laut)
   const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
 
+  verlauf.push(prozent); // für die Auswertung merken
+
   // Glätten: hoch geht es sofort, runter langsam – sonst zappelt der Balken
   angezeigt = Math.max(prozent, angezeigt - 1.5);
 
   balken.style.width = angezeigt + '%';
-  balken.classList.toggle('zu-leise', angezeigt < 35);
-  balken.classList.toggle('zu-laut', angezeigt > 85);
+  balken.classList.toggle('zu-leise', angezeigt < LEISE_GRENZE);
+  balken.classList.toggle('zu-laut', angezeigt > LAUT_GRENZE);
 
   // Zeit anzeigen
   const sekunden = (performance.now() - startZeit) / 1000;
@@ -129,7 +139,10 @@ function stoppeAufnahme() {
   symbol.textContent = '🎤';
   balken.style.width = '0%';
   angezeigt = 0;
-  zeigeStatus('Fertig! Hör dir deine Aufnahme an – oder tippe, um es nochmal zu versuchen.');
+  zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
+
+  // Die gesammelten Messwerte auswerten (Code dazu steht in auswertung.js)
+  zeigeAuswertung(verlauf);
 }
 
 // ===== 8. Aufnahme zum Anhören bereitstellen =====

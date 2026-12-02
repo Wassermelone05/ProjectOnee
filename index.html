@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <main class="app">
@@ -40,6 +40,19 @@
       <div class="pegel-skala"><span>leise</span><span>gut</span><span>sehr laut</span></div>
     </section>
 
+    <!-- Nach der Aufnahme: Auswertung der Lautstärke -->
+    <section id="auswertung" class="auswertung" hidden>
+      <p class="label">Deine Lautstärke</p>
+      <p id="bewertung" class="bewertung"></p>
+      <canvas id="diagramm" class="diagramm" aria-label="Lautstärke-Verlauf deiner Aufnahme"></canvas>
+      <div class="legende">
+        <span><i class="punkt gelb"></i>zu leise</span>
+        <span><i class="punkt gruen"></i>gut</span>
+        <span><i class="punkt rot"></i>sehr laut</span>
+      </div>
+      <p id="tipp" class="tipp"></p>
+    </section>
+
     <!-- Nach der Aufnahme: die eigene Stimme anhören -->
     <section id="ergebnis" class="ergebnis" hidden>
       <p class="label">Deine Aufnahme</p>
@@ -47,6 +60,7 @@
     </section>
   </main>
 
-  <script src="js/app.js?v=2"></script>
+  <script src="js/auswertung.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -130,3 +130,50 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 .ergebnis audio { width: 100%; }
+
+/* ---------- Schritt 3: Auswertung ---------- */
+.auswertung {
+  width: 100%;
+  background: var(--karte);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+.auswertung .label { text-align: center; }
+.bewertung { margin: 0 0 12px; font-size: 1.1rem; font-weight: 600; text-align: center; }
+
+.diagramm {
+  display: block;
+  width: 100%;
+  height: 120px;
+  background: #f6f8f7;
+  border-radius: 8px;
+}
+
+.legende {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+.punkt {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.punkt.gelb  { background: #e9c46a; }
+.punkt.gruen { background: #2a9d8f; }
+.punkt.rot   { background: #e07a5f; }
+
+.tipp {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  background: #eef7f5;
+  border-radius: 10px;
+}
