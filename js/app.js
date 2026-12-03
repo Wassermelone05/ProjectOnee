@@ -7,6 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
+const VERSION = 8;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
@@ -29,6 +30,7 @@ let zeiten = [];         // zu jedem Messwert: wie viele Sekunden seit dem Start
 let pruefeDeutlichkeit = false; // war der Schalter beim Start an?
 let dbVerlauf = [];      // die rohen Messwerte in Dezibel (für die Technik-Werte)
 let spurEinstellungen = {}; // was das Mikrofon tatsächlich eingestellt hat
+let mikrofonModus = '';  // welche Mikrofon-Einstellung wir gewählt haben (für die Technik-Werte)
 
 // ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
@@ -54,12 +56,21 @@ async function starteAufnahme() {
 
   try {
     // Mikrofon anfragen (der Browser merkt sich meist deine Erlaubnis)
-    // Normalerweise schalten wir die automatische Verstärkung des Geräts aus –
-    // sonst macht das Gerät leise Stimmen selbst lauter und wir könnten nichts messen.
-    // Den Echo-Filter lassen wir aber AN: Ohne ihn liefern iPhone/iPad ein viel zu
-    // leises Signal, und zusammen mit der Spracherkennung sogar gar keins (getestet!).
-    // Zum Vergleichen kann man alle Filter mit dem Schalter in den Technik-Werten einschalten.
-    const mitVerstaerkung = verstaerkungSchalter.checked;
+    // Kann dieser Browser die automatische Verstärkung überhaupt abschalten?
+    // Chrome kann es, Safari (iPhone/iPad) nicht. Dort führt der Versuch sogar dazu,
+    // dass zusammen mit der Spracherkennung nur Stille ankommt (getestet am iPad!).
+    const unterstuetzt = navigator.mediaDevices.getSupportedConstraints
+      ? navigator.mediaDevices.getSupportedConstraints()
+      : {};
+    const kannVerstaerkungAbschalten = Boolean(unterstuetzt.autoGainControl);
+
+    // Wenn möglich, schalten wir die Verstärkung aus – sonst macht das Gerät leise
+    // Stimmen selbst lauter und die Messung wäre nicht ehrlich.
+    // Sonst (oder wenn der Schalter in den Technik-Werten an ist): Standard-Einstellungen.
+    const mitVerstaerkung = verstaerkungSchalter.checked || !kannVerstaerkungAbschalten;
+    mikrofonModus = mitVerstaerkung
+      ? (kannVerstaerkungAbschalten ? 'Standard (Schalter an)' : 'Standard (Gerät erlaubt kein Abschalten)')
+      : 'ohne Verstärkung';
     stream = await navigator.mediaDevices.getUserMedia({
       audio: mitVerstaerkung
         ? true
@@ -238,7 +249,9 @@ function zeigeTechnikWerte() {
     `Sprache im Schnitt: ${schnitt === null ? '–' : runde(schnitt)}`,
     `Lautester Moment: ${runde(lautester)}`,
     `Geräte-Verstärkung: ${anAus(e.autoGainControl)} · Echo-Filter: ${anAus(e.echoCancellation)} · Rausch-Filter: ${anAus(e.noiseSuppression)}`,
+    `Mikrofon-Modus: ${mikrofonModus}`,
     `Deutlichkeit-Prüfung: ${pruefeDeutlichkeit ? 'an' : 'aus'}`,
+    `Version: ${VERSION}`,
   ];
   liste.textContent = '';
   for (const zeile of zeilen) {
