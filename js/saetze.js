@@ -41,7 +41,7 @@ function wechsleSatz(richtung) {
   zeigeSatz();
 
   // Alte Ergebnisse ausblenden – sie gehören zum vorigen Satz
-  for (const id of ['auswertung', 'melodie-karte', 'deutlich-karte', 'ergebnis']) {
+  for (const id of ['zusammenfassung', 'auswertung', 'melodie-karte', 'deutlich-karte', 'ergebnis']) {
     document.getElementById(id).hidden = true;
   }
   document.getElementById('status').textContent = 'Tippe auf den Knopf und sprich den Satz nach.';
@@ -52,6 +52,7 @@ function wechsleSatz(richtung) {
 function sperreSatzWahl(gesperrt) {
   zurueckKnopf.disabled = gesperrt;
   weiterKnopf.disabled = gesperrt;
+  document.getElementById('zf-weiter').disabled = gesperrt;
 }
 
 zurueckKnopf.addEventListener('click', () => wechsleSatz(-1));

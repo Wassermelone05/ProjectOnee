@@ -266,3 +266,58 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
 .nav-knopf.haupt { background: var(--akzent); color: white; flex: 1.4; }
 .nav-knopf:active { transform: scale(0.97); }
 .nav-knopf:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Schritt 7: Zusammenfassung ---------- */
+.zusammenfassung {
+  width: 100%;
+  background: var(--karte);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.zusammenfassung .label, .zusammenfassung .tipp { margin: 0; }
+.zusammenfassung .tipp { text-align: left; }
+
+.ampeln {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ampel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px;
+  border: 1px solid #e3e9e7;
+  border-radius: 12px;
+  background: var(--hintergrund);
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+}
+.ampel:active { transform: scale(0.97); }
+.ampel-symbol { font-size: 1.8rem; line-height: 1.2; }
+.ampel-name { font-size: 0.8rem; font-weight: 600; }
+.ampel-wort { font-size: 0.75rem; color: var(--text-leise); }
+
+.kleingedruckt { margin: -6px 0 0; font-size: 0.75rem; color: var(--text-leise); }
+
+/* Aufklappbare Detail-Karten */
+.karten-titel {
+  cursor: pointer;
+  list-style: none;
+  text-align: center;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-leise);
+}
+.karten-titel::-webkit-details-marker { display: none; }
+.karten-titel::after { content: ' ▾'; }
+details[open] > .karten-titel { margin-bottom: 12px; }
+details[open] > .karten-titel::after { content: ' ▴'; }
+.zusammenfassung[hidden] { display: none; } /* "display: flex" würde "hidden" sonst überstimmen */

@@ -7,7 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
-const VERSION = 9;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
+const VERSION = 10;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
@@ -123,6 +123,7 @@ async function starteAufnahme() {
   auswertungsKarte.hidden = true;
   document.getElementById('melodie-karte').hidden = true;
   document.getElementById('deutlich-karte').hidden = true;
+  document.getElementById('zusammenfassung').hidden = true;
   deutlichkeitSchalter.disabled = true; // während der Aufnahme nicht umschaltbar
   sperreSatzWahl(true);                 // Satz wechseln erst nach der Auswertung (saetze.js)
   verstaerkungSchalter.disabled = true;
@@ -195,8 +196,13 @@ async function stoppeAufnahme() {
 
   // Die gesammelten Messwerte auswerten (Code dazu in auswertung.js und melodie.js)
   zeigeTechnikWerte();
-  zeigeAuswertung(verlauf);
-  zeigeMelodie(tonhoehen);
+  // Jede Auswertung liefert ein kleines Ergebnis für die Zusammenfassung
+  const ergebnisse = {
+    lautstaerke:  zeigeAuswertung(verlauf),
+    melodie:      zeigeMelodie(tonhoehen),
+    deutlichkeit: erkennungFertig ? 'wartet' : null,
+  };
+  zeigeZusammenfassung(ergebnisse);
 
   if (erkennungFertig) {
     // Während wir auf die Spracherkennung warten, ist der Knopf gesperrt
@@ -204,7 +210,8 @@ async function stoppeAufnahme() {
     zeigeStatus('Einen Moment – ich prüfe noch die Deutlichkeit …');
     zeigeDeutlichkeitWartet();
     const erkannterText = await erkennungFertig;
-    zeigeDeutlichkeit(satzText.textContent, erkannterText, verlauf, zeiten);
+    ergebnisse.deutlichkeit = zeigeDeutlichkeit(satzText.textContent, erkannterText, verlauf, zeiten);
+    zeigeZusammenfassung(ergebnisse); // jetzt mit Deutlichkeit
     knopf.disabled = false;
   }
 

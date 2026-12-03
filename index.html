@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <main class="app">
@@ -53,21 +53,19 @@
       <div class="pegel-skala"><span>leise</span><span>gut</span><span>sehr laut</span></div>
     </section>
 
-    <!-- Technik-Werte: helfen uns, die Messung für jedes Gerät richtig einzustellen -->
-    <details id="technik" class="technik">
-      <summary>🔧 Technik-Werte (zum Einstellen)</summary>
-      <label class="option klein">
-        <input type="checkbox" id="verstaerkung-an">
-        Automatische Verstärkung des Geräts nutzen
-      </label>
-      <ul id="technik-werte" class="technik-werte">
-        <li>Noch keine Messung – nimm einmal etwas auf. (Version 9)</li>
-      </ul>
-    </details>
+
+    <!-- Nach der Aufnahme: Zusammenfassung mit drei Ampeln (Code in zusammenfassung.js) -->
+    <section id="zusammenfassung" class="zusammenfassung" hidden>
+      <p class="label">Dein Ergebnis</p>
+      <div id="ampeln" class="ampeln"></div>
+      <p id="wichtigster-tipp" class="tipp"></p>
+      <button id="zf-weiter" class="nav-knopf haupt" type="button">Nächster Satz →</button>
+      <p class="kleingedruckt">Tippe auf eine Ampel für die Details.</p>
+    </section>
 
     <!-- Nach der Aufnahme: Auswertung der Lautstärke -->
-    <section id="auswertung" class="auswertung" hidden>
-      <p class="label">Deine Lautstärke</p>
+    <details id="auswertung" class="auswertung" hidden>
+      <summary class="karten-titel">Deine Lautstärke</summary>
       <p id="bewertung" class="bewertung"></p>
       <canvas id="diagramm" class="diagramm" aria-label="Lautstärke-Verlauf deiner Aufnahme"></canvas>
       <div class="legende">
@@ -76,11 +74,11 @@
         <span><i class="punkt rot"></i>sehr laut</span>
       </div>
       <p id="tipp" class="tipp"></p>
-    </section>
+    </details>
 
     <!-- Nach der Aufnahme: Auswertung der Sprechmelodie -->
-    <section id="melodie-karte" class="auswertung" hidden>
-      <p class="label">Deine Sprechmelodie</p>
+    <details id="melodie-karte" class="auswertung" hidden>
+      <summary class="karten-titel">Deine Sprechmelodie</summary>
       <p id="melodie-bewertung" class="bewertung"></p>
       <canvas id="melodie-diagramm" class="diagramm" aria-label="Verlauf deiner Tonhöhe"></canvas>
       <div class="legende">
@@ -89,30 +87,43 @@
         <span>↓ tiefer</span>
       </div>
       <p id="melodie-tipp" class="tipp"></p>
-    </section>
+    </details>
 
     <!-- Nach der Aufnahme: Auswertung der Deutlichkeit -->
-    <section id="deutlich-karte" class="auswertung" hidden>
-      <p class="label">Deine Deutlichkeit</p>
+    <details id="deutlich-karte" class="auswertung" hidden>
+      <summary class="karten-titel">Deine Deutlichkeit</summary>
       <p id="deutlich-bewertung" class="bewertung"></p>
       <p id="satz-markiert" class="satz-markiert"></p>
       <p id="erkannt" class="erkannt"></p>
       <p id="tempo" class="tempo"></p>
       <p id="deutlich-tipp" class="tipp"></p>
       <p class="hinweis">🔒 Für die Worterkennung schickt dein Browser die Aufnahme an seinen Spracherkennungs-Dienst (z. B. von Apple oder Google). Ausschalten kannst du das mit dem Schalter unter dem Aufnahme-Knopf.</p>
-    </section>
+    </details>
 
     <!-- Nach der Aufnahme: die eigene Stimme anhören -->
     <section id="ergebnis" class="ergebnis" hidden>
       <p class="label">Deine Aufnahme</p>
       <audio id="wiedergabe" controls></audio>
     </section>
+
+    <!-- Technik-Werte: helfen uns, die Messung für jedes Gerät richtig einzustellen -->
+    <details id="technik" class="technik">
+      <summary>🔧 Technik-Werte (zum Einstellen)</summary>
+      <label class="option klein">
+        <input type="checkbox" id="verstaerkung-an">
+        Automatische Verstärkung des Geräts nutzen
+      </label>
+      <ul id="technik-werte" class="technik-werte">
+        <li>Noch keine Messung – nimm einmal etwas auf. (Version 10)</li>
+      </ul>
+    </details>
   </main>
 
-  <script src="js/auswertung.js?v=9"></script>
-  <script src="js/melodie.js?v=9"></script>
-  <script src="js/deutlichkeit.js?v=9"></script>
-  <script src="js/saetze.js?v=9"></script>
-  <script src="js/app.js?v=9"></script>
+  <script src="js/auswertung.js?v=10"></script>
+  <script src="js/melodie.js?v=10"></script>
+  <script src="js/deutlichkeit.js?v=10"></script>
+  <script src="js/saetze.js?v=10"></script>
+  <script src="js/zusammenfassung.js?v=10"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 </html>

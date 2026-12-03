@@ -79,6 +79,9 @@ function inHalbtoene(hz, mitte) {
   return 12 * Math.log2(hz / mitte);
 }
 
+// Für das Neuzeichnen beim Aufklappen der Karte
+let letzterMelodieVerlauf = [];
+
 // -------------------------------------------------------------
 // 2. Auswertung nach der Aufnahme
 // -------------------------------------------------------------
@@ -92,9 +95,11 @@ function zeigeMelodie(tonhoehen) {
 
   if (gefunden.length < 30) {
     bewertung.textContent = '🤔 Zu wenig Stimme erkannt.';
-    tipp.textContent = 'Sprich den ganzen Satz in normaler Lautstärke, dann kann ich deine Melodie messen.';
-    zeichneMelodie([], 0);
-    return;
+    const rat = 'Sprich den ganzen Satz in normaler Lautstärke, dann kann ich deine Melodie messen.';
+    tipp.textContent = '💡 ' + rat;
+    letzterMelodieVerlauf = [];
+    zeichneMelodie([]);
+    return { emoji: '🤔', wort: 'nicht messbar', stufe: null, tipp: rat };
   }
 
   // Deine mittlere Stimmlage
@@ -113,21 +118,26 @@ function zeigeMelodie(tonhoehen) {
   const umfang = anteilWert(gueltig, 0.9) - anteilWert(gueltig, 0.1);
   const umfangText = umfang.toFixed(1).replace('.', ',');
 
-  let text, rat;
+  let text, rat, emoji, wort, stufe;
   if (umfang < MONOTON_GRENZE) {
-    text = '🟡 Eher monoton';
+    emoji = '🟡'; wort = 'monoton'; stufe = 1;
+    text = 'Eher monoton';
     rat  = 'Deine Stimme blieb fast auf einer Höhe. Hebe wichtige Wörter wie „schön“ etwas an. Tipp: Lächle beim Sprechen – das hört man!';
   } else if (umfang > SEHR_BEWEGT_GRENZE) {
-    text = '🔵 Sehr bewegt';
+    emoji = '🔵'; wort = 'sehr bewegt'; stufe = 1;
+    text = 'Sehr bewegt';
     rat  = 'Deine Stimme ist stark auf und ab gegangen. Das wirkt schnell aufgeregt. Versuch es etwas ruhiger – freundlich, aber gelassen.';
   } else {
-    text = '🟢 Lebendige Melodie!';
+    emoji = '🟢'; wort = 'lebendig'; stufe = 0;
+    text = 'Lebendige Melodie!';
     rat  = 'Schön! Deine Stimme geht natürlich auf und ab. So klingst du freundlich und interessiert.';
   }
 
-  bewertung.textContent = `${text} (${umfangText} Halbtöne Bewegung)`;
+  bewertung.textContent = `${emoji} ${text} (${umfangText} Halbtöne Bewegung)`;
   tipp.textContent = '💡 ' + rat;
+  letzterMelodieVerlauf = verlaufHT;
   zeichneMelodie(verlaufHT);
+  return { emoji, wort, stufe, tipp: rat };
 }
 
 // -------------------------------------------------------------

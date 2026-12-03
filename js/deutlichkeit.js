@@ -203,8 +203,9 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
     markiert.textContent = '';
     erkannt.textContent = '';
     bewertung.textContent = '🤔 Keine Wörter erkannt';
-    tipp.textContent = '💡 ' + fehlerHinweis(erkennungsFehler) + tempoRat;
-    return;
+    const rat = fehlerHinweis(erkennungsFehler) + tempoRat;
+    tipp.textContent = '💡 ' + rat;
+    return { emoji: '🤔', wort: 'nichts erkannt', stufe: null, tipp: rat };
   }
 
   // --- c) Wörter vergleichen ---
@@ -228,23 +229,31 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
   // Nicht verstandene Wörter für den Tipp sammeln
   const fehlende = teile.filter((_, i) => !getroffen[i]).map((t) => '„' + inWoerter(t).join('') + '“');
 
-  let text, rat;
+  let text, rat, emoji, wort, stufe;
   if (prozent >= 90) {
-    text = '🟢 Sehr deutlich!';
+    emoji = '🟢'; wort = 'sehr deutlich'; stufe = 0;
+    text = 'Sehr deutlich!';
     rat  = 'Alle Wörter wurden verstanden. Super Aussprache!';
   } else if (prozent >= 70) {
-    text = '🟢 Gut verständlich';
+    emoji = '🟢'; wort = 'gut verständlich'; stufe = 0.5;
+    text = 'Gut verständlich';
     rat  = `Fast alles kam an. Schwierig war: ${fehlende.join(', ')}. Sprich diese Wörter bewusst etwas langsamer und öffne dabei den Mund weiter.`;
   } else if (prozent >= 40) {
-    text = '🟡 Teilweise undeutlich';
+    emoji = '🟡'; wort = 'teils undeutlich'; stufe = 2;
+    text = 'Teilweise undeutlich';
     rat  = `Nicht verstanden wurde: ${fehlende.join(', ')}. Sprich langsamer und sprich die Wortenden mit (z. B. das „-en“ in „Morgen“).`;
   } else {
-    text = '🔴 Schwer zu verstehen';
+    emoji = '🔴'; wort = 'schwer verständlich'; stufe = 2.5;
+    text = 'Schwer zu verstehen';
     rat  = 'Mach kleine Pausen zwischen den Satzteilen, öffne den Mund weiter und sprich etwas lauter.';
   }
 
-  bewertung.textContent = `${text} (${prozent} % der Wörter erkannt)`;
+  // Zu schnell gesprochen? Dann ist der Tipp mindestens "verbessern" wert
+  if (tempoRat && stufe < 1) stufe = 1;
+
+  bewertung.textContent = `${emoji} ${text} (${prozent} % der Wörter erkannt)`;
   tipp.textContent = '💡 ' + rat + tempoRat;
+  return { emoji, wort, stufe, tipp: rat + tempoRat };
 }
 
 // Verständliche Erklärung, warum keine Wörter erkannt wurden

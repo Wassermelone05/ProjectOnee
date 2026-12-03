@@ -13,6 +13,14 @@ const STILLE_GRENZE = 25; // darunter zählt es als Pause (nicht gesprochen)
 const LEISE_GRENZE  = 40; // darunter: zu leise
 const LAUT_GRENZE   = 85; // darüber: sehr laut
 
+// Die letzten Messwerte merken – damit wir das Diagramm neu zeichnen können,
+// wenn die Karte aufgeklappt wird
+let letzterVerlauf = [];
+
+// Jede Auswertung gibt ein kleines Ergebnis zurück, das die Zusammenfassung nutzt:
+//   emoji: Ampelfarbe, wort: kurzes Urteil, tipp: der Rat,
+//   stufe: wie wichtig der Tipp ist (0 = alles gut, 1 = verbessern, 2 = Problem, 3 = sehr wichtig)
+
 // Hilfsfunktion: Durchschnitt einer Liste von Zahlen
 function durchschnitt(liste) {
   if (liste.length === 0) return 0;
@@ -29,13 +37,15 @@ function zeigeAuswertung(verlauf) {
   const sprache = verlauf.filter((wert) => wert > STILLE_GRENZE);
 
   karte.hidden = false;
+  letzterVerlauf = verlauf;
   zeichneDiagramm(verlauf);
 
   // Kaum etwas gehört? (weniger als ca. eine halbe Sekunde Sprache)
   if (sprache.length < 30) {
     bewertung.textContent = '🤔 Ich habe kaum etwas gehört.';
-    tipp.textContent = 'Halte das Handy etwa eine Armlänge vor dich und sprich den ganzen Satz laut vor.';
-    return;
+    const rat = 'Halte das Handy etwa eine Armlänge vor dich, schau darauf und sprich den ganzen Satz laut vor.';
+    tipp.textContent = '💡 ' + rat;
+    return { emoji: '🤔', wort: 'kaum gehört', stufe: 3, tipp: rat };
   }
 
   // 2. Kennzahlen berechnen
@@ -50,23 +60,28 @@ function zeigeAuswertung(verlauf) {
   const wirdLeiser = anfang - ende > 12;
 
   // 3. Bewertung und passenden Tipp auswählen
-  let text, rat;
+  let text, rat, emoji, wort, stufe;
   if (mittel < LEISE_GRENZE) {
-    text = '🟡 Etwas zu leise';
+    emoji = '🟡'; wort = 'zu leise'; stufe = 2;
+    text = 'Etwas zu leise';
     rat  = 'Stell dir vor, die Person steht drei Meter entfernt. Atme vorher ruhig ein und sprich mit Kraft aus dem Bauch – nicht aus dem Hals.';
   } else if (mittel > LAUT_GRENZE) {
-    text = '🔴 Sehr laut';
+    emoji = '🔴'; wort = 'sehr laut'; stufe = 1;
+    text = 'Sehr laut';
     rat  = 'Das war kräftig! Für ein freundliches Gespräch reicht etwas weniger. Sprich ruhig und entspannt, als ob du jemanden begrüßt.';
   } else if (wirdLeiser) {
-    text = '🟢 Gute Lautstärke – aber am Ende leiser';
+    emoji = '🟡'; wort = 'am Ende leiser'; stufe = 1;
+    text = 'Gute Lautstärke – aber am Ende leiser';
     rat  = 'Viele werden zum Satzende hin leiser. Halte die Kraft bis zum letzten Wort – gerade das Ende soll man gut verstehen.';
   } else {
-    text = '🟢 Gute Lautstärke!';
+    emoji = '🟢'; wort = 'gut'; stufe = 0;
+    text = 'Gute Lautstärke!';
     rat  = 'Prima, deine Stimme war gut hörbar und gleichmäßig. Versuch, das bei jedem Satz zu halten.';
   }
 
-  bewertung.textContent = text + ` (${anteilGut} % im grünen Bereich)`;
+  bewertung.textContent = `${emoji} ${text} (${anteilGut} % im grünen Bereich)`;
   tipp.textContent = '💡 ' + rat;
+  return { emoji, wort, stufe, tipp: rat };
 }
 
 // Diagramm: Lautstärke über die Zeit als Säulen zeichnen
