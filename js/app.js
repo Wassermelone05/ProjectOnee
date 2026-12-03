@@ -11,6 +11,8 @@ const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
 const satzText = document.getElementById('satz');
+const verstaerkungSchalter = document.getElementById('verstaerkung-an');
+const dbAnzeige = document.getElementById('db-wert');
 
 // ===== 2. Variablen, in denen wir uns Dinge merken =====
 let stream = null;       // der Ton vom Mikrofon
@@ -25,6 +27,8 @@ let verlauf = [];        // alle gemessenen Lautstärken dieser Aufnahme (für d
 let tonhoehen = [];      // alle gemessenen Tonhöhen in Hertz (oder null, wenn keine Stimme)
 let zeiten = [];         // zu jedem Messwert: wie viele Sekunden seit dem Start
 let pruefeDeutlichkeit = false; // war der Schalter beim Start an?
+let dbVerlauf = [];      // die rohen Messwerte in Dezibel (für die Technik-Werte)
+let spurEinstellungen = {}; // was das Mikrofon tatsächlich eingestellt hat
 
 // ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
@@ -50,11 +54,18 @@ async function starteAufnahme() {
 
   try {
     // Mikrofon anfragen (der Browser merkt sich meist deine Erlaubnis)
-    // Wichtig: Die automatische Lautstärke-Anpassung des Handys ausschalten.
-    // Sonst macht das Handy leise Stimmen selbst lauter – und wir könnten nichts messen.
+    // Normalerweise schalten wir die automatische Verstärkung des Geräts aus –
+    // sonst macht das Gerät leise Stimmen selbst lauter und wir könnten nichts messen.
+    // Zum Vergleichen kann man sie mit dem Schalter in den Technik-Werten wieder einschalten.
+    const mitVerstaerkung = verstaerkungSchalter.checked;
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false }
+      audio: mitVerstaerkung
+        ? true
+        : { autoGainControl: false, noiseSuppression: false, echoCancellation: false }
     });
+    // Nachschauen, was das Gerät wirklich eingestellt hat (nicht jedes Gerät hält sich an unsere Wünsche)
+    const spur = stream.getAudioTracks()[0];
+    spurEinstellungen = spur.getSettings ? spur.getSettings() : {};
   } catch (fehler) {
     if (fehler.name === 'NotAllowedError') {
       zeigeStatus('Du hast den Mikrofon-Zugriff abgelehnt. Erlaube ihn in den Browser-Einstellungen.', true);
@@ -71,6 +82,7 @@ async function starteAufnahme() {
   verlauf = [];
   tonhoehen = [];
   zeiten = [];
+  dbVerlauf = [];
   rekorder = new MediaRecorder(stream);
   rekorder.addEventListener('dataavailable', (e) => audioTeile.push(e.data));
   rekorder.addEventListener('stop', zeigeAufnahme);
@@ -99,6 +111,7 @@ async function starteAufnahme() {
   document.getElementById('melodie-karte').hidden = true;
   document.getElementById('deutlich-karte').hidden = true;
   deutlichkeitSchalter.disabled = true; // während der Aufnahme nicht umschaltbar
+  verstaerkungSchalter.disabled = true;
   zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
 
   // e) Messung starten: läuft ca. 60-mal pro Sekunde
@@ -121,6 +134,8 @@ function messeLautstaerke() {
   const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
 
   verlauf.push(prozent); // für die Auswertung merken
+  dbVerlauf.push(db);
+  dbAnzeige.textContent = Math.round(db) + ' dB ·';
   zeiten.push((performance.now() - startZeit) / 1000);
 
   // Tonhöhe nur messen, wenn gerade gesprochen wird (Code dazu in melodie.js)
@@ -163,6 +178,7 @@ async function stoppeAufnahme() {
   angezeigt = 0;
 
   // Die gesammelten Messwerte auswerten (Code dazu in auswertung.js und melodie.js)
+  zeigeTechnikWerte();
   zeigeAuswertung(verlauf);
   zeigeMelodie(tonhoehen);
 
@@ -177,6 +193,7 @@ async function stoppeAufnahme() {
   }
 
   deutlichkeitSchalter.disabled = false;
+  verstaerkungSchalter.disabled = false;
   zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
 }
 
@@ -186,4 +203,37 @@ function zeigeAufnahme() {
   if (wiedergabe.src) URL.revokeObjectURL(wiedergabe.src); // alte Aufnahme aufräumen
   wiedergabe.src = URL.createObjectURL(blob);
   ergebnis.hidden = false;
+}
+
+// ===== 9. Technik-Werte anzeigen (zum Einstellen der Messung) =====
+function zeigeTechnikWerte() {
+  const liste = document.getElementById('technik-werte');
+  if (dbVerlauf.length === 0) return;
+
+  const sortiert = [...dbVerlauf].sort((a, b) => a - b);
+  const ruhe = sortiert[Math.floor(sortiert.length * 0.1)]; // die leisesten 10 % = Hintergrund
+  const lautester = sortiert[sortiert.length - 1];
+  // Als "Sprache" zählt alles, was mindestens 10 dB lauter ist als der Hintergrund
+  let sprache = dbVerlauf.filter((d) => d > ruhe + 10);
+  // Keine richtige Pause in der Aufnahme? Dann nehmen wir die lautere Hälfte.
+  if (sprache.length === 0) sprache = sortiert.slice(Math.floor(sortiert.length / 2));
+  const schnitt = sprache.length ? sprache.reduce((a, b) => a + b, 0) / sprache.length : null;
+
+  const runde = (d) => Math.round(d) + ' dB';
+  const anAus = (wert) => (wert === undefined ? 'unbekannt' : wert ? 'an' : 'aus');
+  const e = spurEinstellungen;
+
+  const zeilen = [
+    `Hintergrund (Ruhe): ${runde(ruhe)}`,
+    `Sprache im Schnitt: ${schnitt === null ? '–' : runde(schnitt)}`,
+    `Lautester Moment: ${runde(lautester)}`,
+    `Geräte-Verstärkung: ${anAus(e.autoGainControl)} · Echo-Filter: ${anAus(e.echoCancellation)} · Rausch-Filter: ${anAus(e.noiseSuppression)}`,
+    `Deutlichkeit-Prüfung: ${pruefeDeutlichkeit ? 'an' : 'aus'}`,
+  ];
+  liste.textContent = '';
+  for (const zeile of zeilen) {
+    const punkt = document.createElement('li');
+    punkt.textContent = zeile;
+    liste.append(punkt);
+  }
 }

@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <main class="app">
@@ -38,13 +38,25 @@
     <section class="pegel" aria-label="Lautstärke">
       <div class="pegel-kopf">
         <span>Lautstärke</span>
-        <span id="zeit" class="zeit">0,0 s</span>
+        <span class="zeit"><span id="db-wert"></span> <span id="zeit">0,0 s</span></span>
       </div>
       <div class="pegel-leiste">
         <div id="pegel-balken" class="pegel-balken"></div>
       </div>
       <div class="pegel-skala"><span>leise</span><span>gut</span><span>sehr laut</span></div>
     </section>
+
+    <!-- Technik-Werte: helfen uns, die Messung für jedes Gerät richtig einzustellen -->
+    <details id="technik" class="technik" open>
+      <summary>🔧 Technik-Werte (zum Einstellen)</summary>
+      <label class="option klein">
+        <input type="checkbox" id="verstaerkung-an">
+        Automatische Verstärkung des Geräts nutzen
+      </label>
+      <ul id="technik-werte" class="technik-werte">
+        <li>Noch keine Messung – nimm einmal etwas auf.</li>
+      </ul>
+    </details>
 
     <!-- Nach der Aufnahme: Auswertung der Lautstärke -->
     <section id="auswertung" class="auswertung" hidden>
@@ -90,9 +102,9 @@
     </section>
   </main>
 
-  <script src="js/auswertung.js?v=5"></script>
-  <script src="js/melodie.js?v=5"></script>
-  <script src="js/deutlichkeit.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/auswertung.js?v=6"></script>
+  <script src="js/melodie.js?v=6"></script>
+  <script src="js/deutlichkeit.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
