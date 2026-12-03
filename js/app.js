@@ -56,12 +56,14 @@ async function starteAufnahme() {
     // Mikrofon anfragen (der Browser merkt sich meist deine Erlaubnis)
     // Normalerweise schalten wir die automatische Verstärkung des Geräts aus –
     // sonst macht das Gerät leise Stimmen selbst lauter und wir könnten nichts messen.
-    // Zum Vergleichen kann man sie mit dem Schalter in den Technik-Werten wieder einschalten.
+    // Den Echo-Filter lassen wir aber AN: Ohne ihn liefern iPhone/iPad ein viel zu
+    // leises Signal, und zusammen mit der Spracherkennung sogar gar keins (getestet!).
+    // Zum Vergleichen kann man alle Filter mit dem Schalter in den Technik-Werten einschalten.
     const mitVerstaerkung = verstaerkungSchalter.checked;
     stream = await navigator.mediaDevices.getUserMedia({
       audio: mitVerstaerkung
         ? true
-        : { autoGainControl: false, noiseSuppression: false, echoCancellation: false }
+        : { autoGainControl: false, noiseSuppression: false, echoCancellation: true }
     });
     // Nachschauen, was das Gerät wirklich eingestellt hat (nicht jedes Gerät hält sich an unsere Wünsche)
     const spur = stream.getAudioTracks()[0];
@@ -130,8 +132,10 @@ function messeLautstaerke() {
   const rms = Math.sqrt(summe / werte.length);
 
   // In Dezibel umrechnen (so hört auch unser Ohr) und auf 0–100 % abbilden
-  const db = 20 * Math.log10(rms || 0.00001);   // ca. -60 (Stille) bis 0 (sehr laut)
-  const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+  const db = 20 * Math.log10(rms || 0.00001);   // ca. -80 (Stille) bis 0 (extrem laut)
+  // Auf 0–100 % umrechnen (Messbereich DB_LEISESTE bis DB_LAUTESTE, steht in auswertung.js)
+  const anteil = (db - DB_LEISESTE) / (DB_LAUTESTE - DB_LEISESTE);
+  const prozent = Math.max(0, Math.min(100, anteil * 100));
 
   verlauf.push(prozent); // für die Auswertung merken
   dbVerlauf.push(db);
@@ -194,6 +198,12 @@ async function stoppeAufnahme() {
 
   deutlichkeitSchalter.disabled = false;
   verstaerkungSchalter.disabled = false;
+
+  // Sicherheitsnetz: Kam vom Mikrofon nur völlige Stille? (-100 dB = exakt null)
+  if (Math.max(...dbVerlauf) <= -95) {
+    zeigeStatus('Das Mikrofon hat nur Stille geliefert. Schalte „Deutlichkeit prüfen“ aus oder in den Technik-Werten die Verstärkung ein, und versuch es nochmal.', true);
+    return;
+  }
   zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
 }
 

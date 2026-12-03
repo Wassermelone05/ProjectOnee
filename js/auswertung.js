@@ -3,6 +3,11 @@
 //  Jeder Messwert ist eine Zahl von 0 (Stille) bis 100 (sehr laut).
 // =============================================================
 
+// Messbereich in Dezibel: DB_LEISESTE wird zu 0 %, DB_LAUTESTE zu 100 %.
+// Eingestellt mit echten Messungen am iPad: normale Stimme ≈ -37 dB → ca. 50 %.
+const DB_LEISESTE = -70;
+const DB_LAUTESTE = -5;
+
 // Grenzen in Prozent – hier kannst du sie bei Bedarf anpassen
 const STILLE_GRENZE = 25; // darunter zählt es als Pause (nicht gesprochen)
 const LEISE_GRENZE  = 40; // darunter: zu leise
