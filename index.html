@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <main class="app">
@@ -14,10 +14,17 @@
       <p class="untertitel">Lies den Satz laut vor – deutlich und freundlich.</p>
     </header>
 
-    <!-- Die Karte mit dem Beispielsatz -->
+    <!-- Die Karte mit dem Übungssatz (welcher Satz, steht in saetze.js) -->
     <section class="satz-karte">
-      <p class="label">Dein Satz</p>
+      <div class="satz-kopf">
+        <span id="satz-thema" class="label"></span>
+        <span id="satz-zaehler" class="label"></span>
+      </div>
       <p id="satz" class="satz">Guten Morgen, schön, dass Sie heute da sind!</p>
+      <div class="satz-navigation">
+        <button id="satz-zurueck" class="nav-knopf" type="button">← Zurück</button>
+        <button id="satz-weiter" class="nav-knopf haupt" type="button">Nächster Satz →</button>
+      </div>
     </section>
 
     <!-- Der große Aufnahme-Knopf -->
@@ -54,7 +61,7 @@
         Automatische Verstärkung des Geräts nutzen
       </label>
       <ul id="technik-werte" class="technik-werte">
-        <li>Noch keine Messung – nimm einmal etwas auf. (Version 8)</li>
+        <li>Noch keine Messung – nimm einmal etwas auf. (Version 9)</li>
       </ul>
     </details>
 
@@ -102,9 +109,10 @@
     </section>
   </main>
 
-  <script src="js/auswertung.js?v=8"></script>
-  <script src="js/melodie.js?v=8"></script>
-  <script src="js/deutlichkeit.js?v=8"></script>
-  <script src="js/app.js?v=8"></script>
+  <script src="js/auswertung.js?v=9"></script>
+  <script src="js/melodie.js?v=9"></script>
+  <script src="js/deutlichkeit.js?v=9"></script>
+  <script src="js/saetze.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

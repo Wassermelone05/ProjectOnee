@@ -240,3 +240,29 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
 .option.klein { margin: 10px 0 4px; font-size: 0.85rem; }
 .technik-werte { margin: 6px 0 0; padding-left: 18px; }
 .technik-werte li { margin: 2px 0; }
+
+/* ---------- Schritt 6: Mehrere Übungssätze ---------- */
+.satz-kopf {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.satz-navigation {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.nav-knopf {
+  flex: 1;
+  min-height: 44px;            /* groß genug für den Finger */
+  border: 2px solid var(--akzent);
+  border-radius: 12px;
+  background: white;
+  color: var(--akzent-dunkel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nav-knopf.haupt { background: var(--akzent); color: white; flex: 1.4; }
+.nav-knopf:active { transform: scale(0.97); }
+.nav-knopf:disabled { opacity: 0.4; cursor: not-allowed; }

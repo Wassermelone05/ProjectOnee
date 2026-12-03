@@ -208,7 +208,8 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
   }
 
   // --- c) Wörter vergleichen ---
-  const teile = satz.split(/\s+/);                       // so wie angezeigt, mit Satzzeichen
+  // Satz so wie angezeigt (mit Satzzeichen) – reine Zeichen wie „–“ zählen nicht als Wort
+  const teile = satz.split(/\s+/).filter((teil) => inWoerter(teil).length > 0);
   const soll = teile.map((teil) => inWoerter(teil).join(''));
   const getroffen = vergleicheWoerter(soll, inWoerter(erkannterText));
   const anzahlGetroffen = getroffen.filter(Boolean).length;

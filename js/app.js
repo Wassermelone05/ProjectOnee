@@ -7,7 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
-const VERSION = 8;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
+const VERSION = 9;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
@@ -124,6 +124,7 @@ async function starteAufnahme() {
   document.getElementById('melodie-karte').hidden = true;
   document.getElementById('deutlich-karte').hidden = true;
   deutlichkeitSchalter.disabled = true; // während der Aufnahme nicht umschaltbar
+  sperreSatzWahl(true);                 // Satz wechseln erst nach der Auswertung (saetze.js)
   verstaerkungSchalter.disabled = true;
   zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
 
@@ -208,6 +209,7 @@ async function stoppeAufnahme() {
   }
 
   deutlichkeitSchalter.disabled = false;
+  sperreSatzWahl(false);
   verstaerkungSchalter.disabled = false;
 
   // Sicherheitsnetz: Kam vom Mikrofon nur völlige Stille? (-100 dB = exakt null)
