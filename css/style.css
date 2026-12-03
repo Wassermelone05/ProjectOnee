@@ -177,3 +177,7 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
   background: #eef7f5;
   border-radius: 10px;
 }
+
+/* ---------- Schritt 4: Sprechmelodie ---------- */
+/* Die Melodie-Karte nutzt dieselben Klassen wie die Lautstärke-Karte. */
+.legende { flex-wrap: wrap; }

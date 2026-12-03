@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <main class="app">
@@ -53,6 +53,19 @@
       <p id="tipp" class="tipp"></p>
     </section>
 
+    <!-- Nach der Aufnahme: Auswertung der Sprechmelodie -->
+    <section id="melodie-karte" class="auswertung" hidden>
+      <p class="label">Deine Sprechmelodie</p>
+      <p id="melodie-bewertung" class="bewertung"></p>
+      <canvas id="melodie-diagramm" class="diagramm" aria-label="Verlauf deiner Tonhöhe"></canvas>
+      <div class="legende">
+        <span>↑ höher</span>
+        <span>– – deine mittlere Stimmlage</span>
+        <span>↓ tiefer</span>
+      </div>
+      <p id="melodie-tipp" class="tipp"></p>
+    </section>
+
     <!-- Nach der Aufnahme: die eigene Stimme anhören -->
     <section id="ergebnis" class="ergebnis" hidden>
       <p class="label">Deine Aufnahme</p>
@@ -60,7 +73,8 @@
     </section>
   </main>
 
-  <script src="js/auswertung.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/auswertung.js?v=4"></script>
+  <script src="js/melodie.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

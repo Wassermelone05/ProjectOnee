@@ -20,6 +20,7 @@ let startZeit = 0;
 let animationId = null;
 let angezeigt = 0;       // der Wert, den der Balken gerade zeigt (geglättet)
 let verlauf = [];        // alle gemessenen Lautstärken dieser Aufnahme (für die Auswertung)
+let tonhoehen = [];      // alle gemessenen Tonhöhen in Hertz (oder null, wenn keine Stimme)
 
 // ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
@@ -64,6 +65,7 @@ async function starteAufnahme() {
   // a) Den Rekorder vorbereiten: er liefert Ton-Stückchen, die wir sammeln
   audioTeile = [];
   verlauf = [];
+  tonhoehen = [];
   rekorder = new MediaRecorder(stream);
   rekorder.addEventListener('dataavailable', (e) => audioTeile.push(e.data));
   rekorder.addEventListener('stop', zeigeAufnahme);
@@ -85,6 +87,7 @@ async function starteAufnahme() {
   symbol.textContent = '⏹';
   ergebnis.hidden = true;
   auswertungsKarte.hidden = true;
+  document.getElementById('melodie-karte').hidden = true;
   zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
 
   // d) Messung starten: läuft ca. 60-mal pro Sekunde
@@ -107,6 +110,10 @@ function messeLautstaerke() {
   const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
 
   verlauf.push(prozent); // für die Auswertung merken
+
+  // Tonhöhe nur messen, wenn gerade gesprochen wird (Code dazu in melodie.js)
+  const hz = prozent > STILLE_GRENZE ? findeTonhoehe(werte, audioKontext.sampleRate) : null;
+  tonhoehen.push(hz);
 
   // Glätten: hoch geht es sofort, runter langsam – sonst zappelt der Balken
   angezeigt = Math.max(prozent, angezeigt - 1.5);
@@ -143,6 +150,7 @@ function stoppeAufnahme() {
 
   // Die gesammelten Messwerte auswerten (Code dazu steht in auswertung.js)
   zeigeAuswertung(verlauf);
+  zeigeMelodie(tonhoehen);
 }
 
 // ===== 8. Aufnahme zum Anhören bereitstellen =====
