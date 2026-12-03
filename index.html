@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <main class="app">
@@ -24,6 +24,12 @@
     <button id="aufnahme-knopf" class="aufnahme-knopf" type="button" aria-label="Aufnahme starten">
       <span class="mikro-symbol" aria-hidden="true">🎤</span>
     </button>
+
+    <!-- Schalter: Soll die Deutlichkeit mit der Spracherkennung geprüft werden? -->
+    <label class="option">
+      <input type="checkbox" id="deutlichkeit-an" checked>
+      Deutlichkeit prüfen (nutzt die Spracherkennung des Browsers)
+    </label>
 
     <!-- Hier zeigen wir Hinweise an (z. B. "Aufnahme läuft") -->
     <p id="status" class="status" role="status">Tippe auf den Knopf und sprich den Satz nach.</p>
@@ -66,6 +72,17 @@
       <p id="melodie-tipp" class="tipp"></p>
     </section>
 
+    <!-- Nach der Aufnahme: Auswertung der Deutlichkeit -->
+    <section id="deutlich-karte" class="auswertung" hidden>
+      <p class="label">Deine Deutlichkeit</p>
+      <p id="deutlich-bewertung" class="bewertung"></p>
+      <p id="satz-markiert" class="satz-markiert"></p>
+      <p id="erkannt" class="erkannt"></p>
+      <p id="tempo" class="tempo"></p>
+      <p id="deutlich-tipp" class="tipp"></p>
+      <p class="hinweis">🔒 Für die Worterkennung schickt dein Browser die Aufnahme an seinen Spracherkennungs-Dienst (z. B. von Apple oder Google). Ausschalten kannst du das mit dem Schalter unter dem Aufnahme-Knopf.</p>
+    </section>
+
     <!-- Nach der Aufnahme: die eigene Stimme anhören -->
     <section id="ergebnis" class="ergebnis" hidden>
       <p class="label">Deine Aufnahme</p>
@@ -73,8 +90,9 @@
     </section>
   </main>
 
-  <script src="js/auswertung.js?v=4"></script>
-  <script src="js/melodie.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/auswertung.js?v=5"></script>
+  <script src="js/melodie.js?v=5"></script>
+  <script src="js/deutlichkeit.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

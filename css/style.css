@@ -181,3 +181,46 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
 /* ---------- Schritt 4: Sprechmelodie ---------- */
 /* Die Melodie-Karte nutzt dieselben Klassen wie die Lautstärke-Karte. */
 .legende { flex-wrap: wrap; }
+
+/* ---------- Schritt 5: Deutlichkeit ---------- */
+.aufnahme-knopf:disabled { opacity: 0.5; cursor: wait; animation: none; }
+
+/* Schalter unter dem Knopf – groß genug zum Antippen */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+  cursor: pointer;
+  margin-top: -12px;
+}
+.option input { width: 22px; height: 22px; accent-color: var(--akzent); }
+
+/* Der Satz mit farbig markierten Wörtern */
+.satz-markiert {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  text-align: center;
+  line-height: 2;
+}
+.wort {
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.wort.ok    { background: #e3f4f1; color: var(--akzent-dunkel); }
+.wort.fehlt { background: #fbe9e4; color: #a24a35; text-decoration: underline wavy #e07a5f; }
+
+.erkannt, .tempo {
+  margin: 4px 0;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+  text-align: center;
+}
+.erkannt { font-style: italic; }
+
+.hinweis {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-leise);
+}

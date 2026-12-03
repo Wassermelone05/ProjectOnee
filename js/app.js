@@ -9,6 +9,8 @@ const wiedergabe  = document.getElementById('wiedergabe');
 
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
+const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
+const satzText = document.getElementById('satz');
 
 // ===== 2. Variablen, in denen wir uns Dinge merken =====
 let stream = null;       // der Ton vom Mikrofon
@@ -21,6 +23,8 @@ let animationId = null;
 let angezeigt = 0;       // der Wert, den der Balken gerade zeigt (geglättet)
 let verlauf = [];        // alle gemessenen Lautstärken dieser Aufnahme (für die Auswertung)
 let tonhoehen = [];      // alle gemessenen Tonhöhen in Hertz (oder null, wenn keine Stimme)
+let zeiten = [];         // zu jedem Messwert: wie viele Sekunden seit dem Start
+let pruefeDeutlichkeit = false; // war der Schalter beim Start an?
 
 // ===== 3. Hilfsfunktion: Text unter dem Knopf anzeigen =====
 function zeigeStatus(text, istFehler = false) {
@@ -66,6 +70,7 @@ async function starteAufnahme() {
   audioTeile = [];
   verlauf = [];
   tonhoehen = [];
+  zeiten = [];
   rekorder = new MediaRecorder(stream);
   rekorder.addEventListener('dataavailable', (e) => audioTeile.push(e.data));
   rekorder.addEventListener('stop', zeigeAufnahme);
@@ -80,7 +85,11 @@ async function starteAufnahme() {
   if (audioKontext.state === 'suspended') await audioKontext.resume();
   quelle.connect(analysator);
 
-  // c) Oberfläche umschalten
+  // c) Spracherkennung für die Deutlichkeit starten (Code dazu in deutlichkeit.js)
+  pruefeDeutlichkeit = deutlichkeitSchalter.checked;
+  if (pruefeDeutlichkeit) starteErkennung();
+
+  // d) Oberfläche umschalten
   startZeit = performance.now();
   knopf.classList.add('nimmt-auf');
   knopf.setAttribute('aria-label', 'Aufnahme stoppen');
@@ -88,9 +97,11 @@ async function starteAufnahme() {
   ergebnis.hidden = true;
   auswertungsKarte.hidden = true;
   document.getElementById('melodie-karte').hidden = true;
+  document.getElementById('deutlich-karte').hidden = true;
+  deutlichkeitSchalter.disabled = true; // während der Aufnahme nicht umschaltbar
   zeigeStatus('Aufnahme läuft … sprich jetzt den Satz. Tippe zum Beenden.');
 
-  // d) Messung starten: läuft ca. 60-mal pro Sekunde
+  // e) Messung starten: läuft ca. 60-mal pro Sekunde
   messeLautstaerke();
 }
 
@@ -110,6 +121,7 @@ function messeLautstaerke() {
   const prozent = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
 
   verlauf.push(prozent); // für die Auswertung merken
+  zeiten.push((performance.now() - startZeit) / 1000);
 
   // Tonhöhe nur messen, wenn gerade gesprochen wird (Code dazu in melodie.js)
   const hz = prozent > STILLE_GRENZE ? findeTonhoehe(werte, audioKontext.sampleRate) : null;
@@ -135,8 +147,11 @@ function messeLautstaerke() {
 }
 
 // ===== 7. Aufnahme stoppen =====
-function stoppeAufnahme() {
+async function stoppeAufnahme() {
   cancelAnimationFrame(animationId);
+  // Zuerst die Spracherkennung bitten aufzuhören – sie braucht kurz für das Endergebnis
+  const erkennungFertig = pruefeDeutlichkeit ? stoppeErkennung() : null;
+
   rekorder.stop();                               // löst danach zeigeAufnahme aus
   stream.getTracks().forEach((spur) => spur.stop()); // Mikrofon wieder freigeben
   audioKontext.close();
@@ -146,11 +161,23 @@ function stoppeAufnahme() {
   symbol.textContent = '🎤';
   balken.style.width = '0%';
   angezeigt = 0;
-  zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
 
-  // Die gesammelten Messwerte auswerten (Code dazu steht in auswertung.js)
+  // Die gesammelten Messwerte auswerten (Code dazu in auswertung.js und melodie.js)
   zeigeAuswertung(verlauf);
   zeigeMelodie(tonhoehen);
+
+  if (erkennungFertig) {
+    // Während wir auf die Spracherkennung warten, ist der Knopf gesperrt
+    knopf.disabled = true;
+    zeigeStatus('Einen Moment – ich prüfe noch die Deutlichkeit …');
+    zeigeDeutlichkeitWartet();
+    const erkannterText = await erkennungFertig;
+    zeigeDeutlichkeit(satzText.textContent, erkannterText, verlauf, zeiten);
+    knopf.disabled = false;
+  }
+
+  deutlichkeitSchalter.disabled = false;
+  zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
 }
 
 // ===== 8. Aufnahme zum Anhören bereitstellen =====
