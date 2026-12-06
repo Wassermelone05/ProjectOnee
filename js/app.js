@@ -7,7 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
-const VERSION = 11;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
+const VERSION = 12;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
@@ -226,7 +226,7 @@ async function stoppeAufnahme() {
 
   // Sicherheitsnetz: Kam vom Mikrofon nur völlige Stille? (-100 dB = exakt null)
   if (Math.max(...dbVerlauf) <= -95) {
-    zeigeStatus('Das Mikrofon hat nur Stille geliefert. Schalte „Deutlichkeit prüfen“ aus oder in den Technik-Werten die Verstärkung ein, und versuch es nochmal.', true);
+    zeigeStatus('Das Mikrofon hat nur Stille geliefert. Sind Kopfhörer eingesteckt? Dann zieh sie ab – das Gerät nimmt sonst über deren Mikrofon auf. Hilft das nicht: Schalte „Deutlichkeit prüfen“ aus und versuch es nochmal.', true);
     return;
   }
   zeigeStatus('Fertig! Schau dir die Auswertung an – oder tippe, um es nochmal zu versuchen.');
