@@ -80,9 +80,10 @@ function zeigeAuswertung(verlauf) {
   }
 
   bewertung.textContent = `${emoji} ${text} (${anteilGut} % im grünen Bereich)`;
-  tipp.textContent = '💡 ' + rat;
   // Punkte (0–100): wie viel Prozent der Sprechzeit im grünen Bereich lag
-  return { emoji, wort, stufe, tipp: rat, punkte: anteilGut };
+  const ergebnis = { emoji, wort, stufe, tipp: rat, punkte: anteilGut };
+  zeigeTipp(tipp, '💡 ' + rat, uebungenFuer(ergebnis)); // mit Link zur Übung (uebungen.js)
+  return ergebnis;
 }
 
 // Diagramm: Lautstärke über die Zeit als Säulen zeichnen

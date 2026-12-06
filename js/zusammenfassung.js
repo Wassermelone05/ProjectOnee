@@ -63,7 +63,7 @@ function zeigeZusammenfassung(ergebnisse) {
   } else if (wichtigster.stufe === 0) {
     tipp.textContent = '🎉 Alles im grünen Bereich! Super gemacht – probier gleich den nächsten Satz.';
   } else {
-    tipp.textContent = '💡 Das Wichtigste: ' + wichtigster.tipp;
+    zeigeTipp(tipp, '💡 Das Wichtigste: ' + wichtigster.tipp, uebungenFuer(wichtigster));
   }
 }
 

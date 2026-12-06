@@ -7,7 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
-const VERSION = 12;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
+const VERSION = 13;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');

@@ -204,8 +204,9 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
     erkannt.textContent = '';
     bewertung.textContent = '🤔 Keine Wörter erkannt';
     const rat = fehlerHinweis(erkennungsFehler) + tempoRat;
-    tipp.textContent = '💡 ' + rat;
-    return { emoji: '🤔', wort: 'nichts erkannt', stufe: null, tipp: rat, punkte: null };
+    const ergebnis = { emoji: '🤔', wort: 'nichts erkannt', stufe: null, tipp: rat, punkte: null, zuSchnell: Boolean(tempoRat) };
+    zeigeTipp(tipp, '💡 ' + rat, uebungenFuer(ergebnis));
+    return ergebnis;
   }
 
   // --- c) Wörter vergleichen ---
@@ -252,9 +253,10 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
   if (tempoRat && stufe < 1) stufe = 1;
 
   bewertung.textContent = `${emoji} ${text} (${prozent} % der Wörter erkannt)`;
-  tipp.textContent = '💡 ' + rat + tempoRat;
   // Punkte (0–100): Anteil der verstandenen Wörter
-  return { emoji, wort, stufe, tipp: rat + tempoRat, punkte: prozent };
+  const ergebnis = { emoji, wort, stufe, tipp: rat + tempoRat, punkte: prozent, zuSchnell: Boolean(tempoRat) };
+  zeigeTipp(tipp, '💡 ' + rat + tempoRat, uebungenFuer(ergebnis)); // mit Link zur Übung (uebungen.js)
+  return ergebnis;
 }
 
 // Verständliche Erklärung, warum keine Wörter erkannt wurden

@@ -55,6 +55,10 @@ function sperreSatzWahl(gesperrt) {
   document.getElementById('zf-weiter').disabled = gesperrt;
 }
 
+// Kommt man aus dem Lernbereich (z. B. "index.html?satz=3"), startet man mit diesem Satz
+const gewuenschterSatz = Number(new URLSearchParams(window.location.search).get('satz'));
+if (gewuenschterSatz >= 1 && gewuenschterSatz <= SAETZE.length) satzNummer = gewuenschterSatz - 1;
+
 zurueckKnopf.addEventListener('click', () => wechsleSatz(-1));
 weiterKnopf.addEventListener('click', () => wechsleSatz(+1));
 zeigeSatz();

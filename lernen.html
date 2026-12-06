@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sprechtrainer – Lernen</title>
+  <link rel="stylesheet" href="css/style.css?v=13">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Sprechtrainer</h1>
+      <p class="untertitel">Kurze Übungen für eine kräftige, deutliche und freundliche Stimme.</p>
+      <nav class="seiten-nav" aria-label="Bereiche">
+        <a href="index.html">🎤 Üben</a>
+        <a href="lernen.html" class="aktiv" aria-current="page">📚 Lernen</a>
+      </nav>
+    </header>
+
+    <p class="lern-einleitung">Tippe auf eine Übung, um sie zu öffnen. Jede dauert nur 2–3 Minuten.</p>
+
+    <!-- Hier werden die Übungskarten eingefügt (Code in lernen.js, Inhalte in uebungen.js) -->
+    <div id="uebungs-liste" class="uebungs-liste"></div>
+
+    <p class="hinweis lern-hinweis">
+      ℹ️ Diese Übungen sind allgemeine Tipps zum Sprechen und ersetzen keine Sprechtherapie.
+      Wenn deine Stimme länger heiser ist oder Sprechen wehtut, lass das bitte ärztlich abklären.
+    </p>
+  </main>
+
+  <script src="js/uebungen.js?v=13"></script>
+  <script src="js/lernen.js?v=13"></script>
+</body>
+</html>

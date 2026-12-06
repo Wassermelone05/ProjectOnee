@@ -389,3 +389,97 @@ details[open] > .karten-titel::after { content: ' ▴'; }
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---------- Schritt 9: Lernbereich ---------- */
+/* Umschaltung Üben | Lernen */
+.seiten-nav {
+  display: inline-flex;
+  margin-top: 14px;
+  padding: 4px;
+  background: #e3e9e7;
+  border-radius: 999px;
+}
+.seiten-nav a {
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--text-leise);
+  text-decoration: none;
+  font-weight: 600;
+}
+.seiten-nav a.aktiv { background: var(--karte); color: var(--akzent-dunkel); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+
+/* Link zur Übung unter einem Tipp */
+.uebungs-link {
+  display: block;
+  margin-top: 8px;
+  color: var(--akzent-dunkel);
+  font-weight: 600;
+}
+
+.lern-einleitung { margin: 0; color: var(--text-leise); }
+.uebungs-liste { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+
+.uebungs-karte {
+  background: var(--karte);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  text-align: left;
+  scroll-margin-top: 16px;
+}
+.uebungs-kopf {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+.uebungs-kopf::-webkit-details-marker { display: none; }
+.uebungs-emoji { grid-row: span 2; font-size: 2rem; }
+.uebungs-titel { font-weight: 700; font-size: 1.05rem; }
+.uebungs-hilft { font-size: 0.8rem; color: var(--text-leise); }
+
+.uebungs-warum { margin: 14px 0 8px; }
+.uebungs-schritte { padding-left: 22px; margin: 0 0 12px; }
+.uebungs-schritte li { margin: 8px 0; }
+.uebungs-achtung {
+  padding: 10px 12px;
+  background: #fdf6e3;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+.uebungs-los {
+  display: block;
+  margin-top: 12px;
+  padding: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Atem-Begleiter */
+.atem-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 14px;
+  padding: 16px;
+  background: #eef7f5;
+  border-radius: 12px;
+}
+.atem-kreis {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  margin-top: 24px; /* Platz, damit der wachsende Kreis nicht über den Rand ragt */
+  background: var(--akzent);
+  opacity: 0.8;
+  transition: transform 0.6s ease;
+}
+.atem-kreis.ein { transform: scale(1.8); transition: transform 4s ease-in-out; }
+.atem-kreis.aus { transform: scale(1);   transition: transform 6s ease-in-out; }
+.atem-text { margin: 22px 0 0; text-align: center; font-size: 0.9rem; min-height: 2.6em; }
+.atem-box .nav-knopf { flex: none; padding: 0 24px; }
+
+.lern-hinweis { text-align: center; }

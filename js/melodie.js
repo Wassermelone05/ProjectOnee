@@ -122,7 +122,7 @@ function zeigeMelodie(tonhoehen) {
   if (umfang < MONOTON_GRENZE) {
     emoji = '🟡'; wort = 'monoton'; stufe = 1;
     text = 'Eher monoton';
-    rat  = 'Deine Stimme blieb fast auf einer Höhe. Hebe wichtige Wörter wie „schön“ etwas an. Tipp: Lächle beim Sprechen – das hört man!';
+    rat  = 'Deine Stimme blieb fast auf einer Höhe. Such dir das wichtigste Wort im Satz und hebe es etwas an. Und: Lächle beim Sprechen – das hört man!';
   } else if (umfang > SEHR_BEWEGT_GRENZE) {
     emoji = '🔵'; wort = 'sehr bewegt'; stufe = 1;
     text = 'Sehr bewegt';
@@ -134,7 +134,6 @@ function zeigeMelodie(tonhoehen) {
   }
 
   bewertung.textContent = `${emoji} ${text} (${umfangText} Halbtöne Bewegung)`;
-  tipp.textContent = '💡 ' + rat;
   letzterMelodieVerlauf = verlaufHT;
   zeichneMelodie(verlaufHT);
   // Punkte (0–100): lebendig (3–12 Halbtöne) = 100, monoton oder sehr bewegt = weniger
@@ -142,7 +141,9 @@ function zeigeMelodie(tonhoehen) {
   if (umfang < MONOTON_GRENZE) punkte = 60 * (umfang / MONOTON_GRENZE);
   else if (umfang <= SEHR_BEWEGT_GRENZE) punkte = 100;
   else punkte = Math.max(40, 100 - (umfang - SEHR_BEWEGT_GRENZE) * 10);
-  return { emoji, wort, stufe, tipp: rat, punkte: Math.round(punkte) };
+  const ergebnis = { emoji, wort, stufe, tipp: rat, punkte: Math.round(punkte) };
+  zeigeTipp(tipp, '💡 ' + rat, uebungenFuer(ergebnis)); // mit Link zur Übung (uebungen.js)
+  return ergebnis;
 }
 
 // -------------------------------------------------------------
