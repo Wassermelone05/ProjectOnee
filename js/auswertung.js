@@ -45,7 +45,7 @@ function zeigeAuswertung(verlauf) {
     bewertung.textContent = '🤔 Ich habe kaum etwas gehört.';
     const rat = 'Halte das Handy etwa eine Armlänge vor dich, schau darauf und sprich den ganzen Satz laut vor.';
     tipp.textContent = '💡 ' + rat;
-    return { emoji: '🤔', wort: 'kaum gehört', stufe: 3, tipp: rat };
+    return { emoji: '🤔', wort: 'kaum gehört', stufe: 3, tipp: rat, punkte: null };
   }
 
   // 2. Kennzahlen berechnen
@@ -81,7 +81,8 @@ function zeigeAuswertung(verlauf) {
 
   bewertung.textContent = `${emoji} ${text} (${anteilGut} % im grünen Bereich)`;
   tipp.textContent = '💡 ' + rat;
-  return { emoji, wort, stufe, tipp: rat };
+  // Punkte (0–100): wie viel Prozent der Sprechzeit im grünen Bereich lag
+  return { emoji, wort, stufe, tipp: rat, punkte: anteilGut };
 }
 
 // Diagramm: Lautstärke über die Zeit als Säulen zeichnen

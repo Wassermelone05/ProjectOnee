@@ -99,7 +99,7 @@ function zeigeMelodie(tonhoehen) {
     tipp.textContent = '💡 ' + rat;
     letzterMelodieVerlauf = [];
     zeichneMelodie([]);
-    return { emoji: '🤔', wort: 'nicht messbar', stufe: null, tipp: rat };
+    return { emoji: '🤔', wort: 'nicht messbar', stufe: null, tipp: rat, punkte: null };
   }
 
   // Deine mittlere Stimmlage
@@ -137,7 +137,12 @@ function zeigeMelodie(tonhoehen) {
   tipp.textContent = '💡 ' + rat;
   letzterMelodieVerlauf = verlaufHT;
   zeichneMelodie(verlaufHT);
-  return { emoji, wort, stufe, tipp: rat };
+  // Punkte (0–100): lebendig (3–12 Halbtöne) = 100, monoton oder sehr bewegt = weniger
+  let punkte;
+  if (umfang < MONOTON_GRENZE) punkte = 60 * (umfang / MONOTON_GRENZE);
+  else if (umfang <= SEHR_BEWEGT_GRENZE) punkte = 100;
+  else punkte = Math.max(40, 100 - (umfang - SEHR_BEWEGT_GRENZE) * 10);
+  return { emoji, wort, stufe, tipp: rat, punkte: Math.round(punkte) };
 }
 
 // -------------------------------------------------------------

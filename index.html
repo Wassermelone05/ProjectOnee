@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body>
   <main class="app">
@@ -58,6 +58,7 @@
     <section id="zusammenfassung" class="zusammenfassung" hidden>
       <p class="label">Dein Ergebnis</p>
       <div id="ampeln" class="ampeln"></div>
+      <p id="zf-punkte" class="zf-punkte" hidden></p>
       <p id="wichtigster-tipp" class="tipp"></p>
       <button id="zf-weiter" class="nav-knopf haupt" type="button">Nächster Satz →</button>
       <p class="kleingedruckt">Tippe auf eine Ampel für die Details.</p>
@@ -106,6 +107,32 @@
       <audio id="wiedergabe" controls></audio>
     </section>
 
+    <!-- Dein Fortschritt: gespeicherte Übungen (Code in fortschritt.js) -->
+    <section id="fortschritt" class="fortschritt">
+      <p class="label">Dein Fortschritt</p>
+      <div id="fs-leer" class="fs-leer">Noch keine Übungen gespeichert. Nimm deinen ersten Satz auf! 🎤</div>
+      <div id="fs-inhalt" hidden>
+        <div class="kennzahlen">
+          <div class="kennzahl"><span id="fs-anzahl" class="kennzahl-wert">0</span><span class="kennzahl-name">Übungen</span></div>
+          <div class="kennzahl"><span id="fs-serie" class="kennzahl-wert">0</span><span id="fs-serie-name" class="kennzahl-name">Tage in Folge</span></div>
+          <div class="kennzahl"><span id="fs-best" class="kennzahl-wert">–</span><span class="kennzahl-name">Bestwert</span></div>
+        </div>
+        <p class="diagramm-titel">Gesamtpunkte deiner letzten Übungen</p>
+        <div class="fs-diagramm-rahmen">
+          <canvas id="fs-diagramm" class="diagramm" aria-label="Gesamtpunkte deiner letzten Übungen"></canvas>
+          <div id="fs-tooltip" class="fs-tooltip" hidden></div>
+        </div>
+        <p class="kleingedruckt">Tippe auf einen Punkt für Details.</p>
+        <ul id="fs-bereiche" class="fs-bereiche"></ul>
+        <details class="fs-tabelle">
+          <summary>Alle Übungen als Liste</summary>
+          <ol id="fs-liste" reversed></ol>
+        </details>
+        <p class="hinweis">💾 Gespeichert nur auf diesem Gerät, in diesem Browser.</p>
+        <button id="fs-loeschen" class="text-knopf" type="button">Verlauf löschen</button>
+      </div>
+    </section>
+
     <!-- Technik-Werte: helfen uns, die Messung für jedes Gerät richtig einzustellen -->
     <details id="technik" class="technik">
       <summary>🔧 Technik-Werte (zum Einstellen)</summary>
@@ -114,16 +141,17 @@
         Automatische Verstärkung des Geräts nutzen
       </label>
       <ul id="technik-werte" class="technik-werte">
-        <li>Noch keine Messung – nimm einmal etwas auf. (Version 10)</li>
+        <li>Noch keine Messung – nimm einmal etwas auf. (Version 11)</li>
       </ul>
     </details>
   </main>
 
-  <script src="js/auswertung.js?v=10"></script>
-  <script src="js/melodie.js?v=10"></script>
-  <script src="js/deutlichkeit.js?v=10"></script>
-  <script src="js/saetze.js?v=10"></script>
-  <script src="js/zusammenfassung.js?v=10"></script>
-  <script src="js/app.js?v=10"></script>
+  <script src="js/auswertung.js?v=11"></script>
+  <script src="js/melodie.js?v=11"></script>
+  <script src="js/deutlichkeit.js?v=11"></script>
+  <script src="js/saetze.js?v=11"></script>
+  <script src="js/zusammenfassung.js?v=11"></script>
+  <script src="js/fortschritt.js?v=11"></script>
+  <script src="js/app.js?v=11"></script>
 </body>
 </html>

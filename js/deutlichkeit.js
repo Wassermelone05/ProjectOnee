@@ -205,7 +205,7 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
     bewertung.textContent = '🤔 Keine Wörter erkannt';
     const rat = fehlerHinweis(erkennungsFehler) + tempoRat;
     tipp.textContent = '💡 ' + rat;
-    return { emoji: '🤔', wort: 'nichts erkannt', stufe: null, tipp: rat };
+    return { emoji: '🤔', wort: 'nichts erkannt', stufe: null, tipp: rat, punkte: null };
   }
 
   // --- c) Wörter vergleichen ---
@@ -253,7 +253,8 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
 
   bewertung.textContent = `${emoji} ${text} (${prozent} % der Wörter erkannt)`;
   tipp.textContent = '💡 ' + rat + tempoRat;
-  return { emoji, wort, stufe, tipp: rat + tempoRat };
+  // Punkte (0–100): Anteil der verstandenen Wörter
+  return { emoji, wort, stufe, tipp: rat + tempoRat, punkte: prozent };
 }
 
 // Verständliche Erklärung, warum keine Wörter erkannt wurden

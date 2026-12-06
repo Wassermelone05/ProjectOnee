@@ -13,6 +13,7 @@ const BEREICHE = [
 // ergebnisse = { lautstaerke: {...}, melodie: {...}, deutlichkeit: {...} | 'wartet' | null }
 function zeigeZusammenfassung(ergebnisse) {
   document.getElementById('zusammenfassung').hidden = false;
+  document.getElementById('zf-punkte').hidden = true; // Punkte kommen erst nach dem Speichern
 
   // --- 1. Die drei Ampeln bauen ---
   const ampeln = document.getElementById('ampeln');

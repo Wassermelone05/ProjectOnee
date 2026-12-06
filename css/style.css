@@ -321,3 +321,71 @@ h1 { margin: 0; font-size: 1.8rem; color: var(--akzent-dunkel); }
 details[open] > .karten-titel { margin-bottom: 12px; }
 details[open] > .karten-titel::after { content: ' ▴'; }
 .zusammenfassung[hidden] { display: none; } /* "display: flex" würde "hidden" sonst überstimmen */
+
+/* ---------- Schritt 8: Fortschritt ---------- */
+.zf-punkte { margin: 0; text-align: center; font-weight: 600; color: var(--akzent-dunkel); }
+.zf-punkte[hidden] { display: none; }
+
+.fortschritt {
+  width: 100%;
+  background: var(--karte);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  text-align: left;
+}
+.fortschritt > .label { text-align: center; }
+.fs-leer { text-align: center; color: var(--text-leise); }
+
+.kennzahlen {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.kennzahl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 4px;
+  background: var(--hintergrund);
+  border-radius: 12px;
+}
+.kennzahl-wert { font-size: 1.6rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.kennzahl-name { font-size: 0.75rem; color: var(--text-leise); text-align: center; }
+
+.diagramm-titel { margin: 0 0 6px; font-size: 0.85rem; font-weight: 600; }
+.fs-diagramm-rahmen { position: relative; }
+#fs-diagramm { height: 140px; touch-action: none; background: transparent; }
+.fs-tooltip {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  background: var(--text);
+  color: white;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fs-tooltip[hidden] { display: none; }
+
+.fs-bereiche { margin: 12px 0; padding-left: 18px; font-size: 0.9rem; }
+.fs-bereiche li { margin: 3px 0; }
+.fs-tabelle { font-size: 0.85rem; color: var(--text-leise); }
+.fs-tabelle summary { cursor: pointer; }
+.fs-tabelle ol { padding-left: 22px; }
+
+.text-knopf {
+  margin-top: 8px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--fehler);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
