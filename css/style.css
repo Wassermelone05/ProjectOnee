@@ -541,3 +541,76 @@ details[open] > .karten-titel::after { content: ' ▴'; }
 .ch-status { margin: 0; font-weight: 600; }
 .ch-teilen { width: 100%; margin-top: 14px; padding: 12px; }
 .ch-meldung { margin-top: 10px; word-break: break-word; }
+
+/* ---------- Schritt 11: Begrüßung, Hinweise, Datenschutz ---------- */
+.hilfe-knopf {
+  display: block;
+  margin: 10px auto 0;
+  color: var(--akzent-dunkel);
+  text-decoration: none;
+  font-weight: 600;
+}
+.willkommen h2:focus { outline: none; }
+.modus-wahl button { white-space: nowrap; font-size: 0.95rem; }
+
+.aufnahme-hinweis {
+  margin: -20px 0 0;           /* rückt näher an den Status-Text heran */
+  font-size: 0.8rem;
+  color: var(--text-leise);
+}
+
+/* Das Begrüßungs-Fenster */
+.willkommen {
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;                  /* Abstand liegt im inneren Kasten (wichtig fürs Schließen per Tipp daneben) */
+  border: none;
+  border-radius: 20px;
+  background: var(--karte);
+  color: var(--text);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+.willkommen::backdrop { background: rgba(30, 45, 42, 0.45); }
+.willkommen-inhalt { padding: 20px 18px 18px; text-align: left; }
+.willkommen h2 { margin: 0 0 8px; font-size: 1.3rem; color: var(--akzent-dunkel); text-align: center; }
+.willkommen p { margin: 0 0 12px; }
+.willkommen-schritte {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.willkommen-schritte li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  background: var(--hintergrund);
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.willkommen-schritte li span:first-child { font-size: 1.2rem; line-height: 1.2; }
+.willkommen-tipp {
+  padding: 10px 12px;
+  border-left: 4px solid var(--akzent);
+  background: #eef7f5;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.willkommen .hinweis { margin: 0 0 16px; }
+/* Knopf klebt unten im Fenster – auch auf kleinen Handys immer sichtbar */
+.willkommen .nav-knopf {
+  position: sticky;
+  bottom: 14px;
+  width: 100%;
+  padding: 12px;
+  box-shadow: 0 0 0 10px var(--karte);   /* weißer Rand verdeckt Text, der darunter scrollt */
+}
+
+/* Datenschutz-Box: gleiche Optik wie die Technik-Box */
+.datenschutz ul { margin: 8px 0 0; padding-left: 18px; }
+.datenschutz li { margin: 6px 0; line-height: 1.45; }
+.datenschutz b { color: var(--text); }

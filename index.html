@@ -5,7 +5,15 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
+  <!-- App-Symbol und "Zum Home-Bildschirm" (Schritt 11) -->
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2a9d8f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sprechtrainer">
 </head>
 <body>
   <main class="app">
@@ -16,6 +24,7 @@
         <a href="index.html" class="aktiv" aria-current="page">🎤 Üben</a>
         <a href="lernen.html">📚 Lernen</a>
       </nav>
+      <button id="hilfe-knopf" class="text-knopf hilfe-knopf" type="button">❓ So funktioniert's</button>
     </header>
 
     <!-- Die Karte mit dem Übungssatz (welcher Satz, steht in saetze.js) -->
@@ -53,6 +62,8 @@
 
     <!-- Hier zeigen wir Hinweise an (z. B. "Aufnahme läuft") -->
     <p id="status" class="status" role="status">Tippe auf den Knopf und sprich den Satz nach.</p>
+    <!-- Kurzer Merksatz für gute Messungen (Schritt 11) -->
+    <p class="aufnahme-hinweis">🎧 Kopfhörer ab · 📏 eine Armlänge Abstand · 🗣️ zum Gerät hin sprechen</p>
 
     <!-- Lautstärke-Anzeige: ein Balken, der beim Sprechen wächst -->
     <section class="pegel" aria-label="Lautstärke">
@@ -156,6 +167,17 @@
       </div>
     </section>
 
+    <!-- Datenschutz: was passiert mit meiner Stimme? (Schritt 11) -->
+    <details id="datenschutz" class="technik datenschutz">
+      <summary>🔒 Datenschutz – was passiert mit deiner Stimme?</summary>
+      <ul>
+        <li><b>Deine Aufnahme bleibt auf deinem Gerät.</b> Lautstärke und Sprechmelodie werden direkt im Browser berechnet. Die Seite hat keinen eigenen Server und lädt nichts hoch.</li>
+        <li><b>Ausnahme „Deutlichkeit prüfen“:</b> Dafür schickt dein Browser die Sprache an seinen Spracherkennungs-Dienst (bei Safari Apple, bei Chrome Google). Wenn du das nicht möchtest, schalte den Schalter unter dem Aufnahme-Knopf aus.</li>
+        <li><b>Dein Fortschritt</b> (Punkte und Rekorde, aber keine Aufnahmen) wird nur in diesem Browser gespeichert. Mit „Verlauf löschen“ entfernst du ihn.</li>
+        <li><b>Teilen-Link:</b> Er enthält nur die Nummer des Zungenbrechers und deine Zeit – keinen Namen, keine Aufnahme.</li>
+      </ul>
+    </details>
+
     <!-- Technik-Werte: helfen uns, die Messung für jedes Gerät richtig einzustellen -->
     <details id="technik" class="technik">
       <summary>🔧 Technik-Werte (zum Einstellen)</summary>
@@ -164,19 +186,37 @@
         Automatische Verstärkung des Geräts nutzen
       </label>
       <ul id="technik-werte" class="technik-werte">
-        <li>Noch keine Messung – nimm einmal etwas auf. (Version 14)</li>
+        <li>Noch keine Messung – nimm einmal etwas auf. (Version 15)</li>
       </ul>
     </details>
   </main>
 
-  <script src="js/uebungen.js?v=14"></script>
-  <script src="js/auswertung.js?v=14"></script>
-  <script src="js/melodie.js?v=14"></script>
-  <script src="js/deutlichkeit.js?v=14"></script>
-  <script src="js/saetze.js?v=14"></script>
-  <script src="js/challenge.js?v=14"></script>
-  <script src="js/zusammenfassung.js?v=14"></script>
-  <script src="js/fortschritt.js?v=14"></script>
-  <script src="js/app.js?v=14"></script>
+  <!-- Begrüßung beim ersten Besuch – später über "So funktioniert's" (Code in willkommen.js) -->
+  <dialog id="willkommen" class="willkommen" aria-labelledby="willkommen-titel">
+    <div class="willkommen-inhalt">
+    <h2 id="willkommen-titel" tabindex="-1" autofocus>👋 Willkommen beim Sprechtrainer!</h2>
+    <p>Hier übst du, <b>lauter, deutlicher und freundlicher</b> zu sprechen. So geht's:</p>
+    <ol class="willkommen-schritte">
+      <li><span aria-hidden="true">📝</span><span><b>Satz lesen.</b> Oben steht ein Übungssatz.</span></li>
+      <li><span aria-hidden="true">🎤</span><span><b>Aufnehmen.</b> Tippe auf den großen Knopf, sprich den Satz und tippe nochmal.</span></li>
+      <li><span aria-hidden="true">🚦</span><span><b>Ergebnis ansehen.</b> Drei Ampeln zeigen Lautstärke, Deutlichkeit und Melodie – mit einem Tipp.</span></li>
+      <li><span aria-hidden="true">👅</span><span><b>Challenge.</b> Bei den Zungenbrechern jagst du deine Bestzeit.</span></li>
+    </ol>
+    <p class="willkommen-tipp">Für gute Messungen: 🎧 Kopfhörer ab · 📏 eine Armlänge Abstand · 🗣️ zum Gerät hin sprechen.</p>
+    <p class="hinweis">🔒 Deine Aufnahmen bleiben auf deinem Gerät. Mehr dazu unten unter „Datenschutz“.</p>
+    <button id="willkommen-los" class="nav-knopf haupt" type="button">Los geht's!</button>
+    </div>
+  </dialog>
+
+  <script src="js/uebungen.js?v=15"></script>
+  <script src="js/auswertung.js?v=15"></script>
+  <script src="js/melodie.js?v=15"></script>
+  <script src="js/deutlichkeit.js?v=15"></script>
+  <script src="js/saetze.js?v=15"></script>
+  <script src="js/challenge.js?v=15"></script>
+  <script src="js/zusammenfassung.js?v=15"></script>
+  <script src="js/fortschritt.js?v=15"></script>
+  <script src="js/willkommen.js?v=15"></script>
+  <script src="js/app.js?v=15"></script>
 </body>
 </html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Hintergrund: Akzentfarbe, füllt das ganze Quadrat (iOS rundet die Ecken selbst ab) -->
+  <rect width="512" height="512" fill="#2a9d8f"/>
+  <!-- Mikrofon -->
+  <rect x="206" y="104" width="100" height="186" rx="50" fill="#ffffff"/>
+  <path d="M166 236 v14 a90 90 0 0 0 180 0 v-14" fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <line x1="256" y1="340" x2="256" y2="398" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <line x1="206" y1="404" x2="306" y2="404" stroke="#ffffff" stroke-width="26" stroke-linecap="round"/>
+  <!-- Schallwellen -->
+  <path d="M378 176 a110 110 0 0 1 0 128" fill="none" stroke="#bfe8e2" stroke-width="22" stroke-linecap="round"/>
+  <path d="M134 176 a110 110 0 0 0 0 128" fill="none" stroke="#bfe8e2" stroke-width="22" stroke-linecap="round"/>
+</svg>
