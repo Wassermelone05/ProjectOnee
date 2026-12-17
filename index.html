@@ -5,7 +5,7 @@
   <!-- Sorgt dafür, dass die Seite auf dem Handy richtig skaliert -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sprechtrainer</title>
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
   <main class="app">
@@ -20,11 +20,20 @@
 
     <!-- Die Karte mit dem Übungssatz (welcher Satz, steht in saetze.js) -->
     <section class="satz-karte">
+      <div class="modus-wahl" role="group" aria-label="Was möchtest du üben?">
+        <button id="modus-saetze" type="button" aria-pressed="true">📝 Sätze</button>
+        <button id="modus-zb" type="button" aria-pressed="false">👅 Zungenbrecher</button>
+      </div>
       <div class="satz-kopf">
         <span id="satz-thema" class="label"></span>
         <span id="satz-zaehler" class="label"></span>
       </div>
       <p id="satz" class="satz">Guten Morgen, schön, dass Sie heute da sind!</p>
+      <!-- Nur bei Zungenbrechern: Rekord und ggf. Herausforderung von Freunden -->
+      <p id="rekord-info" class="rekord-info" hidden>
+        <span id="herausforderung-text" class="herausforderung" hidden></span>
+        <span id="rekord-text"></span>
+      </p>
       <div class="satz-navigation">
         <button id="satz-zurueck" class="nav-knopf" type="button">← Zurück</button>
         <button id="satz-weiter" class="nav-knopf haupt" type="button">Nächster Satz →</button>
@@ -57,6 +66,16 @@
       <div class="pegel-skala"><span>leise</span><span>gut</span><span>sehr laut</span></div>
     </section>
 
+
+    <!-- Nach der Aufnahme bei Zungenbrechern: Zeit, Rekord, Teilen (Code in challenge.js) -->
+    <section id="challenge" class="challenge" hidden>
+      <p class="label">👅 Zungenbrecher-Challenge</p>
+      <p id="ch-zeit" class="ch-zeit">–</p>
+      <p id="ch-verstanden" class="ch-verstanden"></p>
+      <p id="ch-status" class="ch-status"></p>
+      <button id="ch-teilen" class="nav-knopf haupt ch-teilen" type="button" hidden>📤 Ergebnis teilen</button>
+      <p id="ch-meldung" class="kleingedruckt ch-meldung" hidden></p>
+    </section>
 
     <!-- Nach der Aufnahme: Zusammenfassung mit drei Ampeln (Code in zusammenfassung.js) -->
     <section id="zusammenfassung" class="zusammenfassung" hidden>
@@ -145,18 +164,19 @@
         Automatische Verstärkung des Geräts nutzen
       </label>
       <ul id="technik-werte" class="technik-werte">
-        <li>Noch keine Messung – nimm einmal etwas auf. (Version 13)</li>
+        <li>Noch keine Messung – nimm einmal etwas auf. (Version 14)</li>
       </ul>
     </details>
   </main>
 
-  <script src="js/uebungen.js?v=13"></script>
-  <script src="js/auswertung.js?v=13"></script>
-  <script src="js/melodie.js?v=13"></script>
-  <script src="js/deutlichkeit.js?v=13"></script>
-  <script src="js/saetze.js?v=13"></script>
-  <script src="js/zusammenfassung.js?v=13"></script>
-  <script src="js/fortschritt.js?v=13"></script>
-  <script src="js/app.js?v=13"></script>
+  <script src="js/uebungen.js?v=14"></script>
+  <script src="js/auswertung.js?v=14"></script>
+  <script src="js/melodie.js?v=14"></script>
+  <script src="js/deutlichkeit.js?v=14"></script>
+  <script src="js/saetze.js?v=14"></script>
+  <script src="js/challenge.js?v=14"></script>
+  <script src="js/zusammenfassung.js?v=14"></script>
+  <script src="js/fortschritt.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>

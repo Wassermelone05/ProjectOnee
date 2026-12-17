@@ -483,3 +483,61 @@ details[open] > .karten-titel::after { content: ' ▴'; }
 .atem-box .nav-knopf { flex: none; padding: 0 24px; }
 
 .lern-hinweis { text-align: center; }
+
+/* ---------- Schritt 10: Zungenbrecher-Challenge ---------- */
+.modus-wahl {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--hintergrund);
+  border-radius: 12px;
+}
+.modus-wahl button {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-leise);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.modus-wahl button[aria-pressed="true"] {
+  background: var(--karte);
+  color: var(--akzent-dunkel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.modus-wahl button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.rekord-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-leise);
+}
+.rekord-info[hidden], .herausforderung[hidden] { display: none; }
+.herausforderung { font-weight: 600; color: #b5651d; }
+
+.challenge {
+  width: 100%;
+  background: var(--karte);
+  border: 2px solid var(--akzent);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+.ch-zeit {
+  margin: 4px 0 0;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ch-verstanden { margin: 0 0 10px; color: var(--text-leise); }
+.ch-status { margin: 0; font-weight: 600; }
+.ch-teilen { width: 100%; margin-top: 14px; padding: 12px; }
+.ch-meldung { margin-top: 10px; word-break: break-word; }

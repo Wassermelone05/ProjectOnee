@@ -102,13 +102,35 @@ function stoppeErkennung() {
 
 // Text in eine Liste einfacher Wörter verwandeln:
 // "Guten Morgen, schön!" → ["guten", "morgen", "schön"]
+// Zahlen, die die Spracherkennung als Ziffern schreibt ("8 alte Ameisen")
+const ZAHLWOERTER = {
+  2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 7: 'sieben',
+  8: 'acht', 9: 'neun', 10: 'zehn', 11: 'elf', 12: 'zwölf',
+};
+
 function inWoerter(text) {
   return text
     .toLowerCase()
     .replace(/ß/g, 'ss')                  // "daß" und "dass" gleich behandeln
     .replace(/[^a-zäöü0-9\s]/g, '')      // Satzzeichen entfernen
     .split(/\s+/)
-    .filter((wort) => wort.length > 0);
+    .filter((wort) => wort.length > 0)
+    .map((wort) => ZAHLWOERTER[wort] || wort); // "8" → "acht"
+}
+
+// Die Spracherkennung trennt lange Wörter manchmal: "Blau Kraut" statt "Blaukraut".
+// Ergeben zwei (oder drei) erkannte Wörter zusammen ein Wort aus dem Satz, kleben wir sie zusammen.
+function klebeGetrennteWoerter(erkannt, soll) {
+  const gesucht = new Set(soll);
+  const ergebnis = [];
+  for (let i = 0; i < erkannt.length; i++) {
+    const zwei = erkannt[i] + (erkannt[i + 1] || '');
+    const drei = zwei + (erkannt[i + 2] || '');
+    if (!gesucht.has(erkannt[i]) && i + 2 < erkannt.length && gesucht.has(drei)) { ergebnis.push(drei); i += 2; }
+    else if (!gesucht.has(erkannt[i]) && i + 1 < erkannt.length && gesucht.has(zwei)) { ergebnis.push(zwei); i += 1; }
+    else ergebnis.push(erkannt[i]);
+  }
+  return ergebnis;
 }
 
 // Welche Wörter des Satzes wurden (in der richtigen Reihenfolge) erkannt?
@@ -150,16 +172,21 @@ function zaehleSilben(text) {
 // -------------------------------------------------------------
 // 4. Sprechtempo berechnen: Silben pro Sekunde
 // -------------------------------------------------------------
-function berechneTempo(satz, verlauf, zeiten) {
+// Wie lange wurde gesprochen? Vom ersten bis zum letzten Laut, in Sekunden.
+// (Wird auch für die Zungenbrecher-Zeit benutzt.)
+function sprechDauer(verlauf, zeiten) {
   const erster = verlauf.findIndex((w) => w > STILLE_GRENZE);
   let letzter = -1;
   for (let i = verlauf.length - 1; i >= 0; i--) {
     if (verlauf[i] > STILLE_GRENZE) { letzter = i; break; }
   }
   if (erster < 0 || letzter <= erster) return null;
+  return zeiten[letzter] - zeiten[erster];
+}
 
-  const dauer = zeiten[letzter] - zeiten[erster]; // vom ersten bis zum letzten Laut
-  if (dauer < 0.5) return null;
+function berechneTempo(satz, verlauf, zeiten) {
+  const dauer = sprechDauer(verlauf, zeiten);
+  if (dauer === null || dauer < 0.5) return null;
   return zaehleSilben(satz) / dauer;
 }
 
@@ -213,7 +240,7 @@ function zeigeDeutlichkeit(satz, erkannterText, verlauf, zeiten) {
   // Satz so wie angezeigt (mit Satzzeichen) – reine Zeichen wie „–“ zählen nicht als Wort
   const teile = satz.split(/\s+/).filter((teil) => inWoerter(teil).length > 0);
   const soll = teile.map((teil) => inWoerter(teil).join(''));
-  const getroffen = vergleicheWoerter(soll, inWoerter(erkannterText));
+  const getroffen = vergleicheWoerter(soll, klebeGetrennteWoerter(inWoerter(erkannterText), soll));
   const anzahlGetroffen = getroffen.filter(Boolean).length;
   const prozent = Math.round((anzahlGetroffen / soll.length) * 100);
 

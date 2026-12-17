@@ -7,7 +7,7 @@ const zeitAnzeige = document.getElementById('zeit');
 const ergebnis    = document.getElementById('ergebnis');
 const wiedergabe  = document.getElementById('wiedergabe');
 
-const VERSION = 13;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
+const VERSION = 14;       // bei jeder Änderung hochzählen – so sieht man, ob die neue Version geladen ist
 const MAX_SEKUNDEN = 15; // Aufnahme stoppt spätestens nach 15 Sekunden
 const auswertungsKarte = document.getElementById('auswertung');
 const deutlichkeitSchalter = document.getElementById('deutlichkeit-an');
@@ -124,6 +124,7 @@ async function starteAufnahme() {
   document.getElementById('melodie-karte').hidden = true;
   document.getElementById('deutlich-karte').hidden = true;
   document.getElementById('zusammenfassung').hidden = true;
+  document.getElementById('challenge').hidden = true;
   deutlichkeitSchalter.disabled = true; // während der Aufnahme nicht umschaltbar
   sperreSatzWahl(true);                 // Satz wechseln erst nach der Auswertung (saetze.js)
   verstaerkungSchalter.disabled = true;
@@ -219,6 +220,9 @@ async function stoppeAufnahme() {
   const gespeichert = speichereUebung(satzText.textContent, ergebnisse);
   zeigePunkte(gespeichert);
   zeigeFortschritt();
+
+  // Bei Zungenbrechern: Zeit messen und Rekord prüfen (Code in challenge.js)
+  if (modus === 'zungenbrecher') zeigeChallenge(ergebnisse.deutlichkeit, verlauf, zeiten);
 
   deutlichkeitSchalter.disabled = false;
   sperreSatzWahl(false);
